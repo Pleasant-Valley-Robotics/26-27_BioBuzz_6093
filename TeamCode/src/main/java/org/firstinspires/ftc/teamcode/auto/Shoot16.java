@@ -48,8 +48,8 @@ public class Shoot16 extends LinearOpMode {
     private final Pose shootFar = new Pose(61, 125.529, Math.toRadians(90));
     private final Pose shootClose = new Pose(61, 12.276, Math.toRadians(270));
     private final Pose transitionPose = new Pose(64, 68.948, Math.toRadians(0));
-    private final Pose safeZoneClose1 = new Pose(63.5, 18, Math.toRadians(90));
-    private final Pose safeZoneClose2 = new Pose(30, 18, Math.toRadians(90));
+    private final Pose safeZoneClose1 = new Pose(61.6, 34.96, Math.toRadians(90));
+    private final Pose safeZoneClose2 = new Pose(31.1, 34.96, Math.toRadians(90));
     private final Pose safeZoneFar = new Pose(63.5, 102.18, Math.toRadians(90));
     private final Pose cornerFar = new Pose(36.359, 110.289, Math.toRadians(90));
     private final Pose cornerClose = new Pose(34.334, 29.3689, Math.toRadians(270));
@@ -57,6 +57,8 @@ public class Shoot16 extends LinearOpMode {
     private final Pose gardenStart = new Pose(22.724, 11.704, Math.toRadians(230));
     private final Pose gardenEnd = new Pose(10.917, 6.642, Math.toRadians(180));
     private final Pose flowerAlliance = new Pose(14.213, 51.4251, Math.toRadians(180));
+    private final Pose closePark = new Pose(16.59, 88.1, Math.toRadians(0));
+    private final Pose farPark = new Pose(16.59, 123.8, Math.toRadians(0));
     private Pose park;
 
     // The zone in which if our robot falls we should follow our close safety path
@@ -82,7 +84,7 @@ public class Shoot16 extends LinearOpMode {
         return parallel(
             sequential(
                 deadline( // Deadline functions let other commands run until the first one finishes - in this case a 24.5 second wait
-                        waitMs(24500), // 26 Seconds to finish otherwise park runs early
+                        waitMs(24250), // 26 Seconds to finish otherwise park runs early
                         sequential(
                             shooter.setVelocityC(1255),
                             conditional(
@@ -91,7 +93,7 @@ public class Shoot16 extends LinearOpMode {
                                     instant(() -> currentTarget = shootFar)
                             ),
 
-                            waitMs(Storage.MSWaitForTip), // Wait to shoot based on waitTime
+                            lazy(() -> waitMs(Storage.MSWaitForTip)), // Wait to shoot based on waitTime
                                 // Lazy commands wait until the exact moment they need to run to calculate
                                 // Otherwise they are all precomputed by the auto scheduler
                             lazy(() -> follow(follower, AutoTools.buildPathLinearLine(follower.pose(), currentTarget))),
@@ -111,6 +113,13 @@ public class Shoot16 extends LinearOpMode {
                                     waitMs(3000),
                                     lazy(() -> follow(follower, AutoTools.buildPathLinearLine(follower.pose(), gardenEnd).with(Constants.foresightConfig.maxPathSpeed.at(0.3))))
                                 ),
+                            lazy(() -> follow(follower, AutoTools.buildPathLinearLine(follower.pose(),
+                                    new Pose(gardenEnd.x() + 13, gardenEnd.y(), gardenEnd.heading())))),
+                            deadline(
+                                    waitMs(1000),
+                                    lazy(() -> follow(follower, AutoTools.buildPathLinearLine(follower.pose(),
+                                            new Pose(gardenEnd.x() - 2, gardenEnd.y(), gardenEnd.heading()))))
+                            ),
                             intake.setPowerC(0),
                             setHasBalls(true),
 
@@ -118,12 +127,14 @@ public class Shoot16 extends LinearOpMode {
                             lazy(() -> follow(follower, AutoTools.buildPathLinearLine(follower.pose(), currentTarget))),
                             intake.setPowerC(1.0),
 
+                            waitMs(30),
                             race(
                                     waitUntil(() -> !hasBalls),
                                     Groups.loop(lazy(this::shootOrReposition))
                             ),
-
-
+                            lazy(this::goPark)
+                            /*
+                            lazy(() -> follow(follower, AutoTools.buildPathLinearLine(follower.pose(), transitionPose))),
                             // Go to flower X
                             lazy(this::intakeFlowerX),
                             setHasBalls(true),
@@ -148,6 +159,7 @@ public class Shoot16 extends LinearOpMode {
                                     waitUntil(() -> !hasBalls),
                                     Groups.loop(lazy(this::shootOrReposition))
                             )
+                             */
                         )
                 ),
 
@@ -175,9 +187,9 @@ public class Shoot16 extends LinearOpMode {
         shooter = new Shooter(hardwareMap);
 
         if (Storage.parkClose) {
-            park =  new Pose(14.474, 86.953, Math.toRadians(230));
+            park =  closePark;
         } else {
-            park = new Pose(19.376, 123.135, Math.toRadians(121.742));
+            park = farPark;
         }
 
         waitForStart();
@@ -207,14 +219,16 @@ public class Shoot16 extends LinearOpMode {
 
     private Command findSafety() {
         // this is not consistent, it needs fixing
-        if (CLOSE_DANGER_ZONE.pointInBounds(follower.pose())) { // If we are in danger zone
-            return
-                sequential(
-                    lazy(() -> follow(follower, AutoTools.buildPathLinearLine(follower.pose(), safeZoneClose1))), // Go to safeZoneClose one
-                    lazy(() -> follow(follower, AutoTools.buildPathLinearLine(follower.pose(), safeZoneClose2))) // Go to safeZoneClose two
-                );
-        } else if (FAR_DANGER_ZONE.pointInBounds(follower.pose())) {
-            return lazy (() ->follow(follower, AutoTools.buildPathLinearLine(follower.pose(), safeZoneFar))); // go to safeZoneFar
+        if ((CLOSE_DANGER_ZONE.pointInBounds(follower.pose()) || FAR_DANGER_ZONE.pointInBounds(follower.pose()))) {
+            if (park == closePark) {
+                return
+                    sequential(
+                            lazy(() -> follow(follower, AutoTools.buildPathLinearLine(follower.pose(), safeZoneClose1))), // Go to safeZoneClose one
+                            lazy(() -> follow(follower, AutoTools.buildPathLinearLine(follower.pose(), safeZoneClose2))) // Go to safeZoneClose two
+                    );
+            } else {
+                return lazy (() ->follow(follower, AutoTools.buildPathLinearLine(follower.pose(), safeZoneFar)));
+            }
         } else {
             return lazy(() -> follow(follower, AutoTools.buildPathLinearLine(follower.pose(), park))); // Just go park
         }
@@ -234,7 +248,7 @@ public class Shoot16 extends LinearOpMode {
         return sequential(
             setRepositioningC(true), // We will reposition unless told otherwise
             deadline(
-                    waitMs(500), // 3 Seconds to recognize april tag
+                    waitMs(150),
                     sequential(
                         waitUntil(
                                 this::hiveUp // Wait until limelight sees april tags
@@ -255,7 +269,7 @@ public class Shoot16 extends LinearOpMode {
                     ),
 
                 sequential(
-                    shooter.shootAllC(1255, 0),
+                    shooter.shootAllC(1255, 4500),
                     shooter.stopC(),
                     intake.stopC(),
                     setHasBalls(false)

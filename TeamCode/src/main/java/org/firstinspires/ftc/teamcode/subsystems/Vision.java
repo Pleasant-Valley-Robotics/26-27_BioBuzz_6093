@@ -15,6 +15,8 @@ public class Vision {
     private Servo limelightServo; // Servo is included because it directly controls the limelight
     private Limelight3A limelight;
 
+    public static double kP = 0.0038;
+    public static double start = 0.547;
     public Vision(HardwareMap h) {
         limelightServo = h.get(Servo.class, "limelightServo");
         limelightServo.setDirection(Servo.Direction.REVERSE);
@@ -33,8 +35,7 @@ public class Vision {
 
     public double autoFindServoPosition(double distance) {// Far should be true if we are targeting the far hive
         // This is just an y = mx + b graph, where start is b and m is kP
-        double kP = .004;
-        double start = .59;
+
         double position = (distance * kP) + start;
         setServoPosition(position);
         return position;

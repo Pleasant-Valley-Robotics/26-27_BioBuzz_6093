@@ -2,6 +2,9 @@ package org.firstinspires.ftc.teamcode.tools;
 
 import com.pedropathing.math.Pose;
 
+import java.util.Arrays;
+import java.util.TreeSet;
+
 public class MathTools {
     // Tools for calculating distance and our needed shooting velocities
     private static final double LAUNCH_ANGLE = Math.toRadians(65.0); // IN RADIANS
@@ -28,5 +31,54 @@ public class MathTools {
                         (2.337016932) * Math.pow(distance, 2) +
                         (-104.6395725) * distance + 2949.474477
         );
+    }
+    public static InterpLUT populateInterpLUT() {
+        InterpLUT interpTable = new InterpLUT(
+            new TreeSet<>(
+                Arrays.asList(
+                    // our points would go here
+                )
+            )
+        );
+        return interpTable;
+    }
+
+    public static class InterpLUT {
+        private TreeSet<Point> points;
+
+        public InterpLUT(TreeSet<Point> points) {
+            this.points = points;
+        }
+
+        public void addPoint(Point p) {
+            points.add(p);
+        }
+
+        public double interpolate(double value) {
+            if (points.size() < 2) {
+                return -1;
+            }
+
+            Point startP = points.lower(new Point(0, value));
+            Point endP = points.higher(new Point(0, value));
+
+            return startP.distance + (value - startP.value) * ((endP.distance - startP.distance)/(endP.value - startP.value));
+
+        }
+
+        public static class Point implements Comparable<Point> {
+            public double distance;
+            public double value;
+
+            public Point(double distance, double value) {
+                this.distance = distance;
+                this.value = value;
+            }
+
+            @Override
+            public int compareTo(Point other) {
+                return Double.compare(this.value, other.value);
+            }
+        }
     }
 }

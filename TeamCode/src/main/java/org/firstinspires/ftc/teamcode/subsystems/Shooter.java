@@ -128,12 +128,12 @@ public class Shooter {
         );
     }
 
-    public Command shootAllC(int velocity, int msToSpeedUp) {
+    public Command shootAllC(int velocity, int msToRun) {
         return sequential(
                 setVelocityC(velocity),
-                waitMs(msToSpeedUp),
+                waitMs(100),
                 windmillSetPowerC(.3),
-                waitMs(2750),
+                waitMs(msToRun),
                 windmillSetPowerC(0),
                 setVelocityC(0)
         );
