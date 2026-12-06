@@ -8,16 +8,23 @@ import com.qualcomm.robotcore.hardware.DcMotor;
 import com.qualcomm.robotcore.hardware.DcMotorEx;
 import com.qualcomm.robotcore.hardware.DcMotorSimple;
 import com.qualcomm.robotcore.hardware.HardwareMap;
-
+import com.qualcomm.robotcore.hardware.Servo;
 
 
 public class Intake {
     private final DcMotorEx intakeMotor;
+    private final Servo intakeServo;
+
+    // TUNABLE VARIABLES
+    private final double DOWN_POSE = 0.3;
+    private final double UP_POSE = 0.6;
 
     public Intake(HardwareMap h) {
         intakeMotor = h.get(DcMotorEx.class, "intakeMotor");
+        intakeServo = h.get(Servo.class, "intakeServo");
 
         intakeMotor.setZeroPowerBehavior(DcMotor.ZeroPowerBehavior.BRAKE);
+        intakeServo.setDirection(Servo.Direction.FORWARD);
 
         // Make sure we set our motor directions
         intakeMotor.setDirection(DcMotorSimple.Direction.FORWARD);
@@ -30,21 +37,17 @@ public class Intake {
         intakeMotor.setPower(power);
     }
 
-    public void stop() {
-        setPower(0);
+    public void flowerIntakeUp() {
+        intakeServo.setPosition(UP_POSE);
     }
 
-    public Command setPowerC(double power) { // Returns an instant(). An instant command runs once normal function instantly.
-        return instant(() -> // Doing this lambda converts our java function into a pedro pathing command
-                setPower(power)
-        );
+    public void flowerIntakeDown() {
+        intakeServo.setPosition(DOWN_POSE);
     }
 
-    public Command stopC() {
-        // When you don't need any parameters, you can do this::function.
-        return instant(this::stop);
+    public double getServoPose() {
+        return intakeServo.getPortNumber();
     }
-    public double getPower() {return intakeMotor.getPower();}
 
 
 }
