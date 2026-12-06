@@ -4,6 +4,8 @@ import com.pedropathing.math.Pose;
 
 public class MathTools {
     // Tools for calculating distance and our needed shooting velocities
+
+    // Literally all of this file is wrong except for finding distance
     private static final double LAUNCH_ANGLE = Math.toRadians(65.0); // IN RADIANS
     private static final double GOAL_HEIGHT = 59.55; // INCHES
     private static final double LAUNCH_HEIGHT = 7.0; // INCHES
@@ -22,11 +24,6 @@ public class MathTools {
 
     public static double calculateNeededTPS(double distance) {
         // This is just a quart function we found with a regression model
-        return (
-                (7.269819343 * Math.pow(10, -5)) * Math.pow(distance, 4) +
-                        (-0.0216330485) * Math.pow(distance, 3) +
-                        (2.337016932) * Math.pow(distance, 2) +
-                        (-104.6395725) * distance + 2949.474477
-        );
+        return (0);
     }
 }

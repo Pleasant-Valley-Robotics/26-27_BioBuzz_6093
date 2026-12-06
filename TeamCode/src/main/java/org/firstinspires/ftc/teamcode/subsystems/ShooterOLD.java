@@ -1,8 +1,6 @@
 package org.firstinspires.ftc.teamcode.subsystems;
 
-import com.bylazar.field.PanelsField;
 import com.pedropathing.ivy.Command;
-import com.pedropathing.math.Pose;
 import com.qualcomm.robotcore.hardware.CRServo;
 import com.qualcomm.robotcore.hardware.DcMotor;
 import com.qualcomm.robotcore.hardware.DcMotorEx;
@@ -12,13 +10,10 @@ import com.qualcomm.robotcore.hardware.Servo;
 
 import static com.pedropathing.ivy.commands.Commands.instant;
 import static com.pedropathing.ivy.commands.Commands.waitMs;
-import static com.pedropathing.ivy.groups.Groups.deadline;
 import static com.pedropathing.ivy.groups.Groups.repeat;
 import static com.pedropathing.ivy.groups.Groups.sequential;
 
-import java.util.ArrayList;
-
-public class Shooter {
+public class ShooterOLD {
     private final DcMotorEx shootMotor;
     // CRServo stands for Continuous Rotation Servo.
     // Most of the functions are the same, but the way they are sent to the robot changes
@@ -28,7 +23,7 @@ public class Shooter {
     private double lastVelocity = 0;
 
 
-    public Shooter(HardwareMap h) {
+    public ShooterOLD(HardwareMap h) {
         shootMotor = h.get(DcMotorEx.class, "shootMotor");
         windmillServo = h.get(CRServo.class, "windmillServo");
         light = h.get(Servo.class, "light");

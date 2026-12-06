@@ -2,32 +2,22 @@ package org.firstinspires.ftc.teamcode.teleop;
 
 import com.bylazar.configurables.annotations.Configurable;
 import com.bylazar.field.PanelsField;
-import com.bylazar.panels.Panels;
 import com.bylazar.telemetry.PanelsTelemetry;
-import com.pedropathing.drivetrain.Drivetrain;
 import com.pedropathing.follower.Follower;
 import com.pedropathing.follower.ManualDrive;
 import com.pedropathing.math.Pose;
 import com.qualcomm.robotcore.eventloop.opmode.OpMode;
 import com.qualcomm.robotcore.eventloop.opmode.TeleOp;
-import com.qualcomm.robotcore.hardware.CRServo;
-import com.qualcomm.robotcore.hardware.DcMotor;
-import com.qualcomm.robotcore.hardware.DcMotorEx;
-import com.qualcomm.robotcore.hardware.DcMotorSimple;
 import com.qualcomm.robotcore.hardware.IMU;
-import com.qualcomm.robotcore.hardware.PIDFCoefficients;
-import com.qualcomm.robotcore.hardware.Servo;
 import com.qualcomm.robotcore.util.ElapsedTime;
 
 
-import org.firstinspires.ftc.robotcore.external.navigation.AngleUnit;
 import org.firstinspires.ftc.teamcode.pedro.Constants;
 import org.firstinspires.ftc.teamcode.subsystems.Intake;
-import org.firstinspires.ftc.teamcode.subsystems.Shooter;
+import org.firstinspires.ftc.teamcode.subsystems.ShooterOLD;
 import org.firstinspires.ftc.teamcode.subsystems.Vision;
 import org.firstinspires.ftc.teamcode.tools.DriveTools;
 import org.firstinspires.ftc.teamcode.tools.MathTools;
-import org.firstinspires.ftc.teamcode.tools.Storage;
 
 // If you want Configurable to work correctly, you need to comment out slothLoad and autoTune.
 // That's line 47 in the teamcode build.gradle file and line 19 in build.dependencies.gradle
@@ -37,7 +27,7 @@ public class CompTeleop extends OpMode {
 
     // Define our different subsystems - This has to be done here, otherwise they wouldn't be accessible in multiple functions at once
     private Follower follower;
-    private Shooter shooter;
+    private ShooterOLD shooter;
     private Intake intake;
     private IMU imu; // Imu was added for use in field centric, but Ethan decided that field centric sucked and removed it
     private Vision vision;
@@ -67,7 +57,7 @@ public class CompTeleop extends OpMode {
         runtime.reset();
         // Define our subsystems by passing in the hardware map
         follower = Constants.create(hardwareMap);
-        shooter = new Shooter(hardwareMap);
+        shooter = new ShooterOLD(hardwareMap);
         intake = new Intake(hardwareMap);
         vision = new Vision(hardwareMap);
 

@@ -12,12 +12,9 @@ import java.util.List;
 @Configurable
 public class Vision {
     // Vision generally contains all of our cameras and our sensors
-    private Servo limelightServo; // Servo is included because it directly controls the limelight
-    private Limelight3A limelight;
+    private final Limelight3A limelight;
 
     public Vision(HardwareMap h) {
-        limelightServo = h.get(Servo.class, "limelightServo");
-        limelightServo.setDirection(Servo.Direction.REVERSE);
         limelight = h.get(Limelight3A.class, "limelight");
 
         // Limelights can have different tasks, called pipelines.
@@ -25,19 +22,6 @@ public class Vision {
         // Pipeline 0 just looks for april tags
         limelight.pipelineSwitch(0);
         limelight.start(); // Start looking
-    }
-
-    public void setServoPosition(double position) {
-        limelightServo.setPosition(position);
-    }
-
-    public double autoFindServoPosition(double distance) {// Far should be true if we are targeting the far hive
-        // This is just an y = mx + b graph, where start is b and m is kP
-        double kP = .004;
-        double start = .59;
-        double position = (distance * kP) + start;
-        setServoPosition(position);
-        return position;
     }
 
     public double findErrorForAutoLocking(int color, boolean far) { // Far should be true if we are targeting the far hive
