@@ -10,11 +10,13 @@ import com.qualcomm.robotcore.eventloop.opmode.TeleOp;
 import org.firstinspires.ftc.teamcode.pedro.Constants;
 import org.firstinspires.ftc.teamcode.subsystems.Intake;
 import org.firstinspires.ftc.teamcode.subsystems.Lights;
+import org.firstinspires.ftc.teamcode.subsystems.Shooter;
 import org.firstinspires.ftc.teamcode.subsystems.Transfer;
 import org.firstinspires.ftc.teamcode.subsystems.Turret;
 import org.firstinspires.ftc.teamcode.subsystems.Vision;
 import org.firstinspires.ftc.teamcode.tools.DriveTools;
 import org.firstinspires.ftc.teamcode.tools.MathTools;
+import org.firstinspires.ftc.teamcode.tools.PoseLibrary;
 import org.firstinspires.ftc.teamcode.tools.Storage;
 
 @Configurable
@@ -24,6 +26,7 @@ public class TuningTeleop extends OpMode {
     private Intake intake;
     private Transfer transfer;
     private Turret turret;
+    private Shooter shooter;
     private Vision vision;
 
 
@@ -42,29 +45,27 @@ public class TuningTeleop extends OpMode {
 
 
     public void init() {
+        Storage.turretStartHeading = Double.NaN;
+
         follower = Constants.create(hardwareMap);
         intake = new Intake(hardwareMap);
         transfer = new Transfer(hardwareMap);
         turret = new Turret(hardwareMap);
+        shooter = new Shooter(hardwareMap);
         vision = new Vision(hardwareMap);
         telemetry.addLine("This OpMode requires Panels to work correctly. If you don't have it started, do that first");
         telemetry.update();
     }
 
-    public void start() {
-        if (Storage.turretStartHeading == -999) {
-            turret.resetStartHeading();
-        } else {
-            turret.setStartHeading(Storage.turretStartHeading);
-        }
-    }
-
     public void loop() {
         if (testingFollower) {
             telemetry.addLine("You can drive the robot with gamepad1");
+            telemetry.addLine("Reset pose in the corner with b");
             double forward = -gamepad1.left_stick_y;
             double strafe = -gamepad1.left_stick_x;
             double rotate = -gamepad1.right_stick_x;
+
+            if (gamepad1.bWasPressed()) {follower.setPose(PoseLibrary.gardenCorner);}
 
             ManualDrive.driveOrHold(follower, forward, strafe, rotate);
 
@@ -75,8 +76,8 @@ public class TuningTeleop extends OpMode {
 
         if (testingIntake) {
             telemetry.addLine("You can control intake power with gamepad2 l-stick y or Panels");
-            if (intakePower != 0) {
-                double power = gamepad2.right_stick_y;
+            if (intakePower == 0) {
+                double power = gamepad2.left_stick_y;
                 intake.setPower(power);
             } else {
                 intake.setPower(intakePower);
@@ -122,8 +123,8 @@ public class TuningTeleop extends OpMode {
         if (testingTurret) {
 
             telemetry.addLine("Turret motor speed can be configured in panels");
-            turret.setTurretSpeed(turretSpeed);
-            turret.updatePIDF();
+            shooter.setTPS(turretSpeed);
+            shooter.updatePIDF();
 
             if (!testingVision) {
                 telemetry.addLine("Turret is auto aiming with odometry only");
@@ -142,14 +143,17 @@ public class TuningTeleop extends OpMode {
                 double rawVisionError = vision.findErrorForAutoLocking(Storage.color, DriveTools.isFar(follower));
                 double turnPower = turret.autoAimLL(rawVisionError);
 
-                if (rawVisionError == -9999) {
+                if (Double.isNaN(rawVisionError)) {
                     telemetry.addLine("Limelight doesn't see any aprilTags");
-
                 } else {
                     telemetry.addData("Raw Vision Error", rawVisionError);
                     telemetry.addData("Turret Turn Power", turnPower);
                 }
             }
+
+            telemetry.addData("Turret quad angle", turret.getQuadPosition());
+            telemetry.addData("Turret analog angle", turret.getAnalogPosition());
+
             telemetry.addLine();
         }
 

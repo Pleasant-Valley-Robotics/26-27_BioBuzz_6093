@@ -54,7 +54,7 @@ public class Vision {
         if (count == 2) { // We only want the two outer aprilTags. if there is only one, we return an obviously wrong value instead
             return sum / count; // Return average
         }
-        return -9999;
+        return Double.NaN;
     }
 
     private boolean checkForValidAprilTag(int aprilTagID, int color, boolean far) {

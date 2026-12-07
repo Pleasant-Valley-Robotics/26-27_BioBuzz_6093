@@ -30,14 +30,6 @@ public class CompTeleop2 extends OpMode {
         vision = new Vision(hardwareMap);
     }
 
-    public void start() {
-        if (Storage.turretStartHeading == -999) {
-            turret.resetStartHeading();
-        } else {
-            turret.setStartHeading(Storage.turretStartHeading);
-        }
-    }
-
     public void loop() {
 
 
