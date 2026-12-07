@@ -49,5 +49,9 @@ public class Intake {
         return intakeServo.getPortNumber();
     }
 
+    public double getPower() {
+        return intakeMotor.getPower();
+    }
+
 
 }

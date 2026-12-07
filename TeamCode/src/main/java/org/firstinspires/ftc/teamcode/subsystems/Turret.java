@@ -36,6 +36,7 @@ public class Turret {
     public static double motorKd = 0.5;
     public static double motorKf = 10.75;
 
+    public static double servoKpOdo = 0.00277;
 
     public static double servoKpLL = 0.0367;
     public static double maxTurnLL = 0.5;
@@ -63,10 +64,14 @@ public class Turret {
 
         motor.setDirection(DcMotorSimple.Direction.FORWARD);
         servo1.setDirection(DcMotorSimple.Direction.FORWARD);
-        servo2.setDirection(DcMotorSimple.Direction.FORWARD);
+        servo2.setDirection(DcMotorSimple.Direction.REVERSE);
 
         motor.setVelocityPIDFCoefficients(motorKp, motorKi, motorKd, motorKf);
         startHeading = getAnalogPosition();
+    }
+
+    public void updatePIDF() {
+        motor.setVelocityPIDFCoefficients(motorKp, motorKi, motorKd, motorKf);
     }
 
     public void setTurretSpeed(int speed) {
@@ -74,20 +79,32 @@ public class Turret {
         motor.setVelocity(speed);
     }
 
-    public double autoAimAngle() {
-        // I don't know how this thing is actually supposed to be controlled
-        // Right now I assume we're using a servo
-        // But I don't know if we use it on continuous rotation mode or position mode
-        return 0.0;
+    public double getCombinedHeading(double robotHeading) {
+        return robotHeading + getQuadPosition();
+    }
+
+    public double autoAimOdo(double robotHeading, double targetHeading) {
+        double error = AngleUnit.normalizeDegrees(targetHeading - getCombinedHeading(robotHeading));
+        double turnPower = Range.clip(error * servoKpOdo, -1.0, 1.0);
+        servo1.setPower(turnPower);
+        servo2.setPower(turnPower);
+
+        return turnPower;
+
     }
 
     public double autoAimLL(double visionError) { // Robot pose, target pose
         if (visionError != -9999) {
             double turnPower = servoKpLL * visionError;
+            turnPower = Range.clip(turnPower, -maxTurnLL, maxTurnLL);
 
-            return Range.clip(turnPower, -maxTurnLL, maxTurnLL);
+            servo1.setPower(turnPower);
+            servo2.setPower(turnPower);
+            return turnPower;
         }
 
+        servo1.setPower(0);
+        servo2.setPower(0);
         return 0.0;
     }
 
@@ -123,15 +140,4 @@ public class Turret {
         double degrees = ((voltage / timesToPoll) / 3.2) * 360;
         return (degrees - ZERO_OFFSET + 360) % 360;
     }
-
-    public void tuningMode(PanelsTelemetry pt) {
-        motor.setVelocityPIDFCoefficients(motorKp, motorKi, motorKd, motorKf);
-
-
-        pt.getFtcTelemetry().addData("Turret Motor Speed", motor.getVelocity());
-        pt.getFtcTelemetry().addData("Turret Motor Target Speed", lastSpeed);
-
-    }
-
-
 }

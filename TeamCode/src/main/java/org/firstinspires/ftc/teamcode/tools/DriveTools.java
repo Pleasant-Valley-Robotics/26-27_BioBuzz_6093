@@ -18,6 +18,10 @@ public class DriveTools {
     public static double kPLimelight = .05;
     public static double kPOdometry = 1.0;
 
+    public static boolean isFar(Follower follower) {
+        return follower.pose().y() > 70.75;
+    }
+
     public static Pose chooseTarget (Follower follower) {
         if (follower.pose().y() > 70.75) {
             // If we are past the center point, set the autoLocking target to far
@@ -41,33 +45,6 @@ public class DriveTools {
         // This shouldn't really be necessary as we normalize again later, but it doesn't hurt anything
         rawTargetHeading = AngleUnit.normalizeRadians(rawTargetHeading);
         return AngleUnit.normalizeRadians(Math.PI + rawTargetHeading);
-    }
-
-    public static double findAutoLockPower(Follower follower, Vision vision, double targetHeading) {
-        double visionError = vision.findErrorForAutoLocking(Storage.color, (follower.pose().y() > 70.75));
-        if (visionError != -999999) { // If we have a vision error, use this first
-            double turnPower = kPLimelight * visionError;
-
-            return Math.max(-.2, Math.min(.2, turnPower)); // Set max turning speed - this is low for vision auto locking
-        }
-
-        double tolerance = 0.0; // Tolerance in radians - this is set to zero because we actually just don't care
-
-        // If we can't use vision, just use odometry instead
-        double error = targetHeading - follower.pose().heading();
-        // Normalize within -2(pi), 2(pi) so it doesn't try to spin multiple times
-        error = AngleUnit.normalizeRadians(error);
-
-        if (Math.abs(error) > tolerance) {
-            // Only run while error is outside of tolerance
-            double turnPower = kPOdometry * error;
-
-
-            return Math.max(-.8, Math.min(.8, turnPower)); // Set max turning speed
-        } else {
-            // We are aligned, so command no turn.
-            return 0.0;
-        }
     }
 
     // Unused as of now, but copied from last year

@@ -28,7 +28,7 @@ public class Transfer {
         closeTransfer();
     }
 
-    public void setMotorPower(double p) {
+    public void setPower(double p) {
         motor.setPower(p);
     }
 
@@ -38,6 +38,10 @@ public class Transfer {
 
     public void closeTransfer() {
         servo.setPosition(CLOSE_SERVO_POSE);
+    }
+
+    public double getServoPose() {
+        return servo.getPosition();
     }
 
 

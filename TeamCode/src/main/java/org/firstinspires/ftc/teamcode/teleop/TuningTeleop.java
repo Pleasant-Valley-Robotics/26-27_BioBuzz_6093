@@ -13,6 +13,8 @@ import org.firstinspires.ftc.teamcode.subsystems.Lights;
 import org.firstinspires.ftc.teamcode.subsystems.Transfer;
 import org.firstinspires.ftc.teamcode.subsystems.Turret;
 import org.firstinspires.ftc.teamcode.subsystems.Vision;
+import org.firstinspires.ftc.teamcode.tools.DriveTools;
+import org.firstinspires.ftc.teamcode.tools.MathTools;
 import org.firstinspires.ftc.teamcode.tools.Storage;
 
 @Configurable
@@ -32,7 +34,9 @@ public class TuningTeleop extends OpMode {
         public static boolean useFlowerIntake = false;
     public static boolean testingTransfer = false;
         public static double transferPower = 0.0;
+        public static boolean useTransferServo = false;
     public static boolean testingTurret = false;
+        public static int turretSpeed = 0;
     public static boolean testingVision = false;
 
 
@@ -57,24 +61,29 @@ public class TuningTeleop extends OpMode {
 
     public void loop() {
         if (testingFollower) {
+            telemetry.addLine("You can drive the robot with gamepad1");
             double forward = -gamepad1.left_stick_y;
             double strafe = -gamepad1.left_stick_x;
             double rotate = -gamepad1.right_stick_x;
 
             ManualDrive.driveOrHold(follower, forward, strafe, rotate);
-            follower.update();
 
-            telemetry.addLine("You can drive the robot with gamepad1");
             telemetry.addData("Robot Position", follower.pose());
             telemetry.addData("Robot Velocity", follower.velocity());
             telemetry.addLine();
         }
 
         if (testingIntake) {
-            double power = gamepad2.right_stick_y;
+            telemetry.addLine("You can control intake power with gamepad2 l-stick y or Panels");
+            if (intakePower != 0) {
+                double power = gamepad2.right_stick_y;
+                intake.setPower(power);
+            } else {
+                intake.setPower(intakePower);
+            }
 
-            telemetry.addLine("You can control intake power with gamepad2 l-stick y");
-            telemetry.addData("Intake power", power);
+            telemetry.addData("Intake power", intake.getPower());
+
 
             if (useFlowerIntake) {
                 telemetry.addLine("You can control flower intake up or down with gamepad2 dpad up or down");
@@ -90,6 +99,61 @@ public class TuningTeleop extends OpMode {
             telemetry.addLine();
         }
 
+        if (testingTransfer) {
+            telemetry.addLine("Control the transfer power with Panels");
+            transfer.setPower(transferPower);
 
+            telemetry.addData("Transfer Power", transferPower);
+
+            if (useTransferServo) {
+                telemetry.addLine("Control the transfer servo with gamepad2 dpad left or right");
+                if (gamepad2.dpadRightWasPressed()) {
+                    transfer.openTransfer();
+                }
+                if (gamepad2.dpadLeftWasPressed()) {
+                    transfer.closeTransfer();
+                }
+
+                telemetry.addData("Current transfer servo position", transfer.getServoPose());
+            }
+            telemetry.addLine();
+        }
+
+        if (testingTurret) {
+
+            telemetry.addLine("Turret motor speed can be configured in panels");
+            turret.setTurretSpeed(turretSpeed);
+            turret.updatePIDF();
+
+            if (!testingVision) {
+                telemetry.addLine("Turret is auto aiming with odometry only");
+
+                double robotHeadingDegrees = Math.toDegrees(follower.pose().heading());
+
+                double targetHeading = Math.toDegrees(DriveTools.findAutoLockingAngle(follower));
+                double turnPower = turret.autoAimOdo(robotHeadingDegrees, targetHeading);
+
+                telemetry.addData("Target Heading", targetHeading);
+                telemetry.addData("Current Combined Heading", turret.getCombinedHeading(robotHeadingDegrees))   ;
+                telemetry.addData("Turn Power", turnPower);
+
+            } else {
+                telemetry.addLine("Turret is auto aiming with limelight");
+                double rawVisionError = vision.findErrorForAutoLocking(Storage.color, DriveTools.isFar(follower));
+                double turnPower = turret.autoAimLL(rawVisionError);
+
+                if (rawVisionError == -9999) {
+                    telemetry.addLine("Limelight doesn't see any aprilTags");
+
+                } else {
+                    telemetry.addData("Raw Vision Error", rawVisionError);
+                    telemetry.addData("Turret Turn Power", turnPower);
+                }
+            }
+            telemetry.addLine();
+        }
+
+        follower.update();
+        telemetry.update();
     }
 }
