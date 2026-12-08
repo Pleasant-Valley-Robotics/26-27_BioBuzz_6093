@@ -43,17 +43,20 @@ public class HDriveTuner extends Procedure {
         double mecanumStrafeVelocity = step(new MecanumStrafeVelocity(localizerFunction, mecanumFunction, distance.get()));
         double hDriveStrafeVelocity = step(new HDriveStrafeVelocity(localizerFunction, motorName.get(), motorDirection, distance.get()));
 
+        double speedRatio = mecanumStrafeVelocity / hDriveStrafeVelocity;
+        double hDriveCutoff = 1 / speedRatio;
+
         result("hDriveName", motorName.get());
         result("hDriveDirection", motorDirection);
-        result("mecanumStrafeVelocity", mecanumStrafeVelocity);
-        result("hDriveStrafeVelocity", hDriveStrafeVelocity);
+        result("speedRatio", speedRatio);
+        result("hDriveCutoff", hDriveCutoff);
 
         code(Language.JAVA,
                 "public static HDriveConfig drivetrainConfig = new HDriveConfig c -> {\n" +
                 "    c.motorName.set(\"" + motorName.get() + "\");\n" +
                 "    c.motorDirection.set(DcMotorSimple.Direction." + motorDirection + ");\n" +
-                "    c.motorName.set(\"" + motorName.get() + "\");\n" +
-                "    c.motorName.set(\"" + motorName.get() + "\");\n" +
+                "    c.speedRatio.set(" + speedRatio + ");\n" +
+                "    c.hDriveCutoff.set(" + hDriveCutoff + ");\n"
                 );
 
     }
