@@ -2,7 +2,6 @@ package org.firstinspires.ftc.teamcode.tools;
 
 import com.qualcomm.robotcore.eventloop.opmode.Autonomous;
 import com.qualcomm.robotcore.eventloop.opmode.LinearOpMode;
-import com.qualcomm.robotcore.eventloop.opmode.OpMode;
 
 @Autonomous(name="Auto settings")
 public class AutoSettings extends LinearOpMode {

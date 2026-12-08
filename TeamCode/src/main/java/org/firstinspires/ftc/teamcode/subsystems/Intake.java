@@ -3,6 +3,7 @@ package org.firstinspires.ftc.teamcode.subsystems;
 import static com.pedropathing.ivy.commands.Commands.instant;
 
 import com.pedropathing.ivy.Command;
+import com.pedropathing.revhub.drivetrains.CachedMotor;
 import com.qualcomm.robotcore.hardware.CRServo;
 import com.qualcomm.robotcore.hardware.DcMotor;
 import com.qualcomm.robotcore.hardware.DcMotorEx;
@@ -10,27 +11,26 @@ import com.qualcomm.robotcore.hardware.DcMotorSimple;
 import com.qualcomm.robotcore.hardware.HardwareMap;
 import com.qualcomm.robotcore.hardware.Servo;
 
+import org.firstinspires.ftc.teamcode.utils.CachedServo;
+
 
 public class Intake {
-    private final DcMotorEx intakeMotor;
-    private final Servo intakeServo;
+    private final CachedMotor intakeMotor;
+    private final CachedServo intakeServo;
 
     // TUNABLE VARIABLES
     private final double DOWN_POSE = 0.3;
     private final double UP_POSE = 0.6;
 
     public Intake(HardwareMap h) {
-        intakeMotor = h.get(DcMotorEx.class, "intakeMotor");
-        intakeServo = h.get(Servo.class, "intakeServo");
+        intakeMotor = new CachedMotor(h.get(DcMotorEx.class, "intakeMotor"), 0.035);
+        intakeServo = new CachedServo(h.get(Servo.class, "intakeServo"), 0.001);
 
         intakeMotor.setZeroPowerBehavior(DcMotor.ZeroPowerBehavior.BRAKE);
         intakeServo.setDirection(Servo.Direction.FORWARD);
 
         // Make sure we set our motor directions
         intakeMotor.setDirection(DcMotorSimple.Direction.FORWARD);
-
-
-        intakeMotor.setMode(DcMotor.RunMode.RUN_WITHOUT_ENCODER);
     }
 
     public void setPower(double power) {
@@ -46,11 +46,11 @@ public class Intake {
     }
 
     public double getServoPose() {
-        return intakeServo.getPortNumber();
+        return intakeServo.raw().getPosition();
     }
 
     public double getPower() {
-        return intakeMotor.getPower();
+        return intakeMotor.raw().getPower();
     }
 
 

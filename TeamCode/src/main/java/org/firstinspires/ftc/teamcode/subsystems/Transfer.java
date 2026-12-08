@@ -1,14 +1,17 @@
 package org.firstinspires.ftc.teamcode.subsystems;
 
+import com.pedropathing.revhub.drivetrains.CachedMotor;
 import com.qualcomm.robotcore.hardware.DcMotor;
 import com.qualcomm.robotcore.hardware.DcMotorEx;
 import com.qualcomm.robotcore.hardware.DcMotorSimple;
 import com.qualcomm.robotcore.hardware.HardwareMap;
 import com.qualcomm.robotcore.hardware.Servo;
 
+import org.firstinspires.ftc.teamcode.utils.CachedServo;
+
 public class Transfer {
-    private final DcMotorEx motor;
-    private final Servo servo;
+    private final CachedMotor motor;
+    private final CachedServo servo;
 
     // TUNABLE VARIABLES HERE!
 
@@ -17,12 +20,10 @@ public class Transfer {
 
 
     public Transfer(HardwareMap h) {
-        motor = h.get(DcMotorEx.class, "transferMotor");
-        servo = h.get(Servo.class, "transferServo");
+        motor = new CachedMotor(h.get(DcMotorEx.class, "transferMotor"), 0.001);
+        servo = new CachedServo(h.get(Servo.class, "transferServo"), 0.001);
 
         motor.setDirection(DcMotorSimple.Direction.FORWARD);
-        motor.setMode(DcMotor.RunMode.RUN_WITHOUT_ENCODER);
-
         servo.setDirection(Servo.Direction.FORWARD);
 
         closeTransfer();
@@ -31,6 +32,12 @@ public class Transfer {
     public void setPower(double p) {
         motor.setPower(p);
     }
+
+    public double getPower() {
+        return motor.raw().getPower();
+    }
+
+
 
     public void openTransfer() {
         servo.setPosition(OPEN_SERVO_POSE);
@@ -41,7 +48,7 @@ public class Transfer {
     }
 
     public double getServoPose() {
-        return servo.getPosition();
+        return servo.raw().getPosition();
     }
 
 

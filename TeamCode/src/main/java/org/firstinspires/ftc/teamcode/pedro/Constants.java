@@ -21,12 +21,12 @@ public class Constants {
     public static Follower create(HardwareMap h) {
         return new Follower(
                 new PinpointLocalizer(h, localizerConfig),
-                new Mecanum(h, drivetrainConfig),
+                new Mecanum(h, mecanumConfig),
                 new Foresight(foresightConfig)
         );
     }
 
-    public static MecanumConfig drivetrainConfig = new MecanumConfig(c -> {
+    public static MecanumConfig mecanumConfig = new MecanumConfig(c -> {
         c.frontLeftName.set("FLDrive");
         c.frontRightName.set("FRDrive");
         c.backLeftName.set("BLDrive");
@@ -35,6 +35,11 @@ public class Constants {
         c.frontRightDirection.set(DcMotorSimple.Direction.FORWARD);
         c.backLeftDirection.set(DcMotorSimple.Direction.FORWARD);
         c.backRightDirection.set(DcMotorSimple.Direction.FORWARD);
+    });
+
+    public static HDriveConfig hDriveConfig = new HDriveConfig( c -> {
+       c.motorName.set("hDriveMotor");
+       c.motorDirection.set(DcMotorSimple.Direction.FORWARD);
     });
 
     public static PinpointConfig localizerConfig = null;

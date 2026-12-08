@@ -12,6 +12,7 @@ import com.qualcomm.robotcore.util.Range;
 
 import org.firstinspires.ftc.robotcore.external.navigation.AngleUnit;
 import org.firstinspires.ftc.teamcode.tools.Storage;
+import org.firstinspires.ftc.teamcode.utils.CachedCRServo;
 
 @Configurable
 public class Turret {
@@ -20,8 +21,8 @@ public class Turret {
     // We gotta add a way to rezero this during teleop
     // We also need to eventual add the lazer break or limit swtich
 
-    private final CRServo servo1;
-    private final CRServo servo2;
+    private final CachedCRServo servo1;
+    private final CachedCRServo servo2;
 
     private final DcMotorEx encoderQ;
     private final AnalogInput encoderA;
@@ -45,8 +46,8 @@ public class Turret {
 
 
     public Turret(HardwareMap h) {
-        servo1 = h.get(CRServo.class, "turretServo1");
-        servo2 = h.get(CRServo.class, "turretServo2");
+        servo1 = new CachedCRServo(h.get(CRServo.class, "turretServo1"), 0.003);
+        servo2 = new CachedCRServo(h.get(CRServo.class, "turretServo2"), 0.003);
 
         encoderQ = h.get(DcMotorEx.class, "turretEncoderQuad");
         encoderA = h.get(AnalogInput.class, "turretEncoderAnalog");

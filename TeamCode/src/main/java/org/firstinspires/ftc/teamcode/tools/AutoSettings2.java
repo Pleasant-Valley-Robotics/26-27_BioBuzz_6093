@@ -12,7 +12,8 @@ public class AutoSettings2 extends LinearOpMode {
         telemetry.setDisplayFormat(Telemetry.DisplayFormat.HTML);
         while (opModeInInit()) { // While we are in init, you can change the settings
             // I feel like the rest of this is pretty self explanatory
-            if (gamepad1.xWasPressed()) {Storage.color = (Storage.color == 1) ? -1 : 1;}
+            if (gamepad1.xWasPressed()) {
+                Storage.color = (Storage.color == 1) ? -1 : 1;}
             if (gamepad1.aWasPressed()) {Storage.close = !Storage.close;}
             if (gamepad1.yWasPressed()) {Storage.parkClose = !Storage.parkClose;}
             if (gamepad1.dpadUpWasPressed()) {Storage.MSWaitForTip += 1000;}
