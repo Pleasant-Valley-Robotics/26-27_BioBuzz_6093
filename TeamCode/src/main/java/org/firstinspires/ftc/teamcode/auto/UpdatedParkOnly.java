@@ -1,55 +1,38 @@
 package org.firstinspires.ftc.teamcode.auto;
 
-import static com.pedropathing.ivy.Scheduler.schedule;
-import static com.pedropathing.ivy.commands.Commands.conditional;
-import static com.pedropathing.ivy.commands.Commands.instant;
-import static com.pedropathing.ivy.commands.Commands.lazy;
-import static com.pedropathing.ivy.commands.Commands.waitMs;
-import static com.pedropathing.ivy.commands.Commands.waitUntil;
-import static com.pedropathing.ivy.groups.Groups.deadline;
-import static com.pedropathing.ivy.groups.Groups.parallel;
-import static com.pedropathing.ivy.groups.Groups.race;
-import static com.pedropathing.ivy.groups.Groups.repeat;
-import static com.pedropathing.ivy.groups.Groups.sequential;
-import static com.pedropathing.ivy.pedro.PedroCommands.follow;
+import static com.pedropathing.api.Paths.*;
+import com.pedropathing.api.Paths;
 
+import com.pedropathing.api.PoseFactory;
 import com.pedropathing.follower.Follower;
-import com.pedropathing.ivy.Command;
-import com.pedropathing.ivy.Scheduler;
-import com.pedropathing.ivy.groups.Groups;
 import com.pedropathing.math.Pose;
 import com.pedropathing.paths.Path;
+import com.pedropathing.ivy.Command;
+import com.pedropathing.ivy.Scheduler;
+import static com.pedropathing.ivy.Scheduler.schedule;
+import static com.pedropathing.ivy.commands.Commands.*;
+import static com.pedropathing.ivy.groups.Groups.sequential;
+import static com.pedropathing.ivy.pedro.PedroCommands.follow;
 import com.qualcomm.robotcore.eventloop.opmode.Autonomous;
 import com.qualcomm.robotcore.eventloop.opmode.LinearOpMode;
 
 import org.firstinspires.ftc.teamcode.pedro.Constants;
-import org.firstinspires.ftc.teamcode.subsystems.Intake;
-import org.firstinspires.ftc.teamcode.subsystems.Shooter;
-import org.firstinspires.ftc.teamcode.subsystems.Vision;
-import org.firstinspires.ftc.teamcode.tools.AutoTools;
-import org.firstinspires.ftc.teamcode.tools.DriveTools;
-import org.firstinspires.ftc.teamcode.tools.MathTools;
-import org.firstinspires.ftc.teamcode.tools.Storage;
 
-import java.util.ArrayList;
-import java.util.List;
-
-@Autonomous(name = "Bad park only", group = "Autonomous")
+@Autonomous(name = "AutoPath", group = "Autonomous")
 public class UpdatedParkOnly extends LinearOpMode {
-    // This entire auto is so cooked
 
     private Follower follower;
-    // Start is determined by autoSettings
-    private final Pose start = new Pose(8.031, 132.602, 0);
-    private final Pose closePark = new Pose(16.59, 88.1, Math.toRadians(0));
-    private final Pose farPark = new Pose(16.59, 123.8, Math.toRadians(0));
-    private Pose park;
 
+    private final PoseFactory poseFactory = PoseFactory.degrees();
 
+    private final Pose start = poseFactory.of(13.4467, 132.9745, 90);
+    private final Pose path1 = poseFactory.of(13.4616, 120.1335, 270);
 
     // Autonomous routine
     public Command autoRoutine() {
-        return lazy(() -> follow(follower, AutoTools.buildPathLinearLine(follower.pose(), park)));
+        return sequential(
+                follow(follower, path1())
+        );
     }
 
     @Override
@@ -58,13 +41,6 @@ public class UpdatedParkOnly extends LinearOpMode {
         follower = Constants.create(hardwareMap);
         follower.setPose(start);
         follower.update();
-
-
-        if (Storage.parkClose) {
-            park = closePark;
-        } else {
-            park = farPark;
-        }
 
         waitForStart();
         schedule(autoRoutine());
@@ -86,13 +62,7 @@ public class UpdatedParkOnly extends LinearOpMode {
         }
     }
 
-
-
-
-    private Command error(String error) { // Just to scare jesse
-        throw new RuntimeException(error);
+    public Path path1() {
+        return Paths.line(start, path1).constant(path1);
     }
-
-
-
 }
