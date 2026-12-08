@@ -27,7 +27,6 @@ public class Turret {
     private final DcMotorEx encoderQ;
     private final AnalogInput encoderA;
     private final DigitalChannel lazerBreak; // I don't know what this is for
-    private final DigitalChannel limitSwitch; // Or this
 
     private double startHeading;
 
@@ -52,14 +51,12 @@ public class Turret {
         encoderQ = h.get(DcMotorEx.class, "turretEncoderQuad");
         encoderA = h.get(AnalogInput.class, "turretEncoderAnalog");
         lazerBreak = h.get(DigitalChannel.class, "turretLazerBreak");
-        limitSwitch = h.get(DigitalChannel.class, "turretLimitSwitch");
 
 
         encoderQ.setMode(DcMotor.RunMode.STOP_AND_RESET_ENCODER);
         encoderQ.setMode(DcMotor.RunMode.RUN_WITHOUT_ENCODER);
 
         lazerBreak.setMode(DigitalChannel.Mode.INPUT);
-        limitSwitch.setMode(DigitalChannel.Mode.INPUT);
 
 
         servo1.setDirection(DcMotorSimple.Direction.FORWARD);
