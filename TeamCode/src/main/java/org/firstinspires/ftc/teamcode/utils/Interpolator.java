@@ -5,8 +5,6 @@
 package org.firstinspires.ftc.teamcode.utils;
 
 
-import com.qualcomm.robotcore.util.Range;
-
 /**
  * An interpolation function that returns a value interpolated between an upper and lower bound.
  * This behavior can be linear or nonlinear.
@@ -35,7 +33,7 @@ public interface Interpolator<T> {
     }
 
     static double lerp(double a, double b, double t) {
-        return Range.clip(a + (b - a) * t, 0, 1);
+        return a + (b - a) * t;
     }
 
 }

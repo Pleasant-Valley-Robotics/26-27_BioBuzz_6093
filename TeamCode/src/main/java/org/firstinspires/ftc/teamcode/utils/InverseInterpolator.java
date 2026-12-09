@@ -40,7 +40,7 @@ public interface InverseInterpolator<T> {
         if (Math.abs(a - b) < 1e-9) {
             return 0.0;
         } else {
-            return Range.clip((q - a) / (b - a), 0, 1);
+            return (q - a) / (b - a);
         }
     }
 
