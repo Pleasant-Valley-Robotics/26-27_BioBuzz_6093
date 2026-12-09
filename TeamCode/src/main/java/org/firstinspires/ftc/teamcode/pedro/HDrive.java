@@ -42,13 +42,9 @@ public class HDrive implements Drivetrain {
 
     @Override
     public void drive(DrivePowers powers, boolean manual) {
-        double s = powers.strafe();
         mecanum.drive(powers, manual);
 
-        double hPower =  s * config.speedRatio.get();
-        if (Math.abs(s) > config.hCutoff.get()) {hPower = 0;}
-
-        wheelPower = Range.clip(hPower, -1.0, 1.0);
+        wheelPower = Range.clip(powers.strafe(), -1.0, 1.0);
         hDriveMotor.setPower(wheelPower);
     }
 
