@@ -17,15 +17,12 @@ import org.firstinspires.ftc.teamcode.utils.CachedCRServo;
 @Configurable
 public class Turret {
 
-    //TODO:
-    // We gotta add a way to rezero this during teleop
-    // We also need to eventual add the lazer break or limit swtich
-
     private final CachedCRServo servo1;
     private final CachedCRServo servo2;
 
     private final DcMotorEx encoderQ;
     private final AnalogInput encoderA;
+    private final DigitalChannel limitSwitch; // This is a magnetic limit switch
     private final DigitalChannel lazerBreak; // I don't know what this is for
 
     private double startHeading;
@@ -38,46 +35,62 @@ public class Turret {
 
 
 
-    public static double servoKpOdo = 0.00544;
+    public static double servoKp = 0.00544;
 
     public static double servoKpLL = 0.0367;
     public static double maxTurnLL = 0.5;
 
 
-    public Turret(HardwareMap h) {
+    public Turret(HardwareMap h, boolean useStoredHeading) {
         servo1 = new CachedCRServo(h.get(CRServo.class, "turretServo1"), 0.003);
         servo2 = new CachedCRServo(h.get(CRServo.class, "turretServo2"), 0.003);
 
         encoderQ = h.get(DcMotorEx.class, "turretEncoderQuad");
         encoderA = h.get(AnalogInput.class, "turretEncoderAnalog");
         lazerBreak = h.get(DigitalChannel.class, "turretLazerBreak");
+        limitSwitch = h.get(DigitalChannel.class, "turretLimitSwitch");
 
 
         encoderQ.setMode(DcMotor.RunMode.STOP_AND_RESET_ENCODER);
         encoderQ.setMode(DcMotor.RunMode.RUN_WITHOUT_ENCODER);
 
         lazerBreak.setMode(DigitalChannel.Mode.INPUT);
+        limitSwitch.setMode(DigitalChannel.Mode.INPUT);
 
 
         servo1.setDirection(DcMotorSimple.Direction.FORWARD);
         servo2.setDirection(DcMotorSimple.Direction.REVERSE);
 
-        startHeading = Double.isNaN(Storage.turretStartHeading) ? getAnalogPosition() : Storage.turretStartHeading;
+        if (useStoredHeading && !Double.isNaN(Storage.turretStartHeading)) {
+            startHeading = Storage.turretStartHeading;
+        } else {
+            startHeading = findZero();
+        }
     }
 
 
 
+    public double findZero() { // Spin right until we find our magnet, then save that position as our start
+        double turnSpeed = 0.1;
+
+        if (lazerBreak.getState()) {
+            setServoPowers(0);
+            return getAnalogPosition();
+        }
+
+        setServoPowers(turnSpeed);
+        return Double.NaN;
+    }
 
 
     public double getCombinedHeading(double robotHeading) {
         return AngleUnit.normalizeDegrees(robotHeading + getQuadPosition());
     }
 
-    public double autoAimOdo(double robotHeading, double targetHeading) {
+    public double autoAim(double robotHeading, double targetHeading) {
         double error = AngleUnit.normalizeDegrees(targetHeading - getCombinedHeading(robotHeading));
-        double turnPower = Range.clip(error * servoKpOdo, -1.0, 1.0);
-        servo1.setPower(turnPower);
-        servo2.setPower(turnPower);
+        double turnPower = Range.clip(error * servoKp, -1.0, 1.0);
+        setServoPowers(turnPower);
 
         return turnPower;
 
@@ -88,8 +101,7 @@ public class Turret {
             double turnPower = servoKpLL * visionError;
             turnPower = Range.clip(turnPower, -maxTurnLL, maxTurnLL);
 
-            servo1.setPower(turnPower);
-            servo2.setPower(turnPower);
+            setServoPowers(turnPower);
             return turnPower;
         }
 
@@ -119,8 +131,12 @@ public class Turret {
         Storage.turretStartHeading = getQuadPosition();
     }
 
+    public void setServoPowers(double power) {
+        servo1.setPower(power);
+        servo2.setPower(power);
+    }
+
     public void stop() {
-        servo1.setPower(0);
-        servo2.setPower(0);
+        setServoPowers(0);
     }
 }

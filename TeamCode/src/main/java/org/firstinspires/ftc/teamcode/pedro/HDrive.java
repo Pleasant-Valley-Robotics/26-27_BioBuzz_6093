@@ -20,8 +20,6 @@ public class HDrive implements Drivetrain {
     private final CachedMotor hDriveMotor;
     public double wheelPower = 0.0;
 
-    private double powerScale = 1.0;
-    private DrivePowers drivePowers = DrivePowers.zero();
 
     public HDrive(HardwareMap h, MecanumConfig mecanumConfig, HDriveConfig hDriveConfig) {
         mecanum = new Mecanum(h, mecanumConfig);

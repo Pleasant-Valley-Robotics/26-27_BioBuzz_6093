@@ -3,6 +3,7 @@ package org.firstinspires.ftc.teamcode.teleop;
 import com.bylazar.configurables.annotations.Configurable;
 import com.pedropathing.follower.Follower;
 import com.pedropathing.follower.ManualDrive;
+import com.pedropathing.math.Pose;
 import com.qualcomm.robotcore.eventloop.opmode.OpMode;
 import com.qualcomm.robotcore.eventloop.opmode.TeleOp;
 
@@ -47,7 +48,7 @@ public class TuningTeleop extends OpMode {
         follower = Constants.create(hardwareMap);
         intake = new Intake(hardwareMap);
         transfer = new Transfer(hardwareMap);
-        turret = new Turret(hardwareMap);
+        turret = new Turret(hardwareMap, true);
         shooter = new Shooter(hardwareMap);
         vision = new Vision(hardwareMap);
         telemetry.addLine("This OpMode requires Panels to work correctly. If you don't have it started, do that first");
@@ -55,6 +56,9 @@ public class TuningTeleop extends OpMode {
     }
 
     public void loop() {
+        follower.update();
+        Pose roboPose = follower.pose();
+
         if (testingFollower) {
             telemetry.addLine("You can drive the robot with gamepad1");
             telemetry.addLine("Reset pose in the corner with b");
@@ -128,8 +132,8 @@ public class TuningTeleop extends OpMode {
 
                 double robotHeadingDegrees = Math.toDegrees(follower.pose().heading());
 
-                double targetHeading = Math.toDegrees(DriveTools.findAutoLockingAngle(follower));
-                double turnPower = turret.autoAimOdo(robotHeadingDegrees, targetHeading);
+                double targetHeading = Math.toDegrees(DriveTools.findAutoLockingAngle(roboPose));
+                double turnPower = turret.autoAim(robotHeadingDegrees, targetHeading);
 
                 telemetry.addData("Target Heading", targetHeading);
                 telemetry.addData("Current Combined Heading", turret.getCombinedHeading(robotHeadingDegrees))   ;
@@ -137,7 +141,7 @@ public class TuningTeleop extends OpMode {
 
             } else {
                 telemetry.addLine("Turret is auto aiming with limelight");
-                double rawVisionError = vision.findErrorForAutoLocking(Storage.color, DriveTools.isFar(follower));
+                double rawVisionError = vision.findErrorForAutoLocking(Storage.color, DriveTools.isFar(roboPose));
                 double turnPower = turret.autoAimLL(rawVisionError);
 
                 if (Double.isNaN(rawVisionError)) {
@@ -153,8 +157,6 @@ public class TuningTeleop extends OpMode {
 
             telemetry.addLine();
         }
-
-        follower.update();
         telemetry.update();
     }
 }

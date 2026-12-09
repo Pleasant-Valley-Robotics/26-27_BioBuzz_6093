@@ -38,6 +38,7 @@ public class CompTeleop2 extends OpMode {
     private int shooterValue = 1;
     private double lastRuntime = 0;
     boolean rumbling = false;
+    boolean rezeroing = false;
 
 
     public void init() {
@@ -52,7 +53,7 @@ public class CompTeleop2 extends OpMode {
         intake = new Intake(hardwareMap);
         lights = new Lights(hardwareMap);
         transfer = new Transfer(hardwareMap);
-        turret = new Turret(hardwareMap);
+        turret = new Turret(hardwareMap, true);
         shooter = new Shooter(hardwareMap);
         vision = new Vision(hardwareMap);
 
@@ -74,12 +75,14 @@ public class CompTeleop2 extends OpMode {
 
         // CALCULATED VALUES HERE
         lastRuntime = getRuntime();
-        Pose targetPose = DriveTools.chooseTarget(follower);
+
+        Pose robotPose = follower.pose();
+        Pose targetPose = DriveTools.chooseTarget(robotPose);
 
         double distance = MathTools.calculateDistance(follower.pose(), targetPose);
-        double visionError = vision.findErrorForAutoLocking(Storage.color, DriveTools.isFar(follower));
+        double visionError = vision.findErrorForAutoLocking(Storage.color, DriveTools.isFar(robotPose));
         int launchSpeedTPS = (int) Math.round(MathTools.calculateNeededTPS(distance));
-        double turretTurnPower;
+        double turretTurnPower = 0;
 
 
         // GAMEPAD TO VARIABLES HERE
@@ -89,6 +92,7 @@ public class CompTeleop2 extends OpMode {
 
         double intakePower = gamepad2.left_stick_y;
         boolean intakeFlowerDown = gamepad2.left_trigger_pressed;
+        boolean turretDebug = gamepad2.dpad_right;
         boolean transferOpen = gamepad2.right_trigger_pressed;
         boolean slowMode = gamepad1.right_trigger_pressed;
 
@@ -131,10 +135,22 @@ public class CompTeleop2 extends OpMode {
         else {shooter.stop();}
 
         // TURRET CODE HERE
-        if (!Double.isNaN(visionError)) {
-            turretTurnPower = turret.autoAimLL(visionError);
+        if (turretDebug) {
+            if (rezeroing) {
+                double rezeroValue = turret.findZero();
+                if (!Double.isNaN(rezeroValue)) {
+                    rezeroing = false;
+                    turret.setStartHeading(rezeroValue);
+                }
+            } else {
+                turret.autoAim(robotPose.heading(), robotPose.heading());
+            }
         } else {
-            turretTurnPower = turret.autoAimOdo(Math.toDegrees(follower.pose().heading()), Math.toDegrees(targetPose.heading()));
+            if (!Double.isNaN(visionError)) {
+                turretTurnPower = turret.autoAimLL(visionError);
+            } else {
+                turretTurnPower = turret.autoAim(Math.toDegrees(follower.pose().heading()), Math.toDegrees(targetPose.heading()));
+            }
         }
 
         // FEEDBACK HERE

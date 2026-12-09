@@ -18,12 +18,12 @@ public class DriveTools {
     public static double kPLimelight = .05;
     public static double kPOdometry = 1.0;
 
-    public static boolean isFar(Follower follower) {
-        return follower.pose().y() > 70.75;
+    public static boolean isFar(Pose p) {
+        return p.y() > 70.75;
     }
 
-    public static Pose chooseTarget (Follower follower) {
-        if (follower.pose().y() > 70.75) {
+    public static Pose chooseTarget (Pose p) {
+        if (p.y() > 70.75) {
             // If we are past the center point, set the autoLocking target to far
             autoLockingTarget = autolockingTargetF;
         } else {
@@ -32,12 +32,12 @@ public class DriveTools {
         }
         return autoLockingTarget; // Return the target for telemetry
     }
-    public static double findAutoLockingAngle(Follower follower) {
+    public static double findAutoLockingAngle(Pose p) {
         // Uses trig to find the angle we need to aim at
         // We have an x and a y, we can use tangent to find our target heading
 
-        double xDif = autoLockingTarget.x() - follower.pose().x();
-        double yDif = autoLockingTarget.y() - follower.pose().y();
+        double xDif = autoLockingTarget.x() - p.x();
+        double yDif = autoLockingTarget.y() - p.y();
 
         // Use tan-1 to get raw target heading before normalizing
         double rawTargetHeading = Math.atan2(yDif, xDif);

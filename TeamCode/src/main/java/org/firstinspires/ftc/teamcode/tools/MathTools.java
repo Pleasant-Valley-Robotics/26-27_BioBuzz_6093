@@ -23,7 +23,7 @@ public class MathTools {
 
         Pose robotPose = follower.pose();
         Velocity robotVelocity = follower.velocity();
-        Pose goalPose = DriveTools.chooseTarget(follower);
+        Pose goalPose = DriveTools.chooseTarget(robotPose);
         Pose futurePose = robotPose.plus(robotVelocity.toVector2D().toPose().times(latency));
 
         // If we need to we can run a loop here until 34 that recalculates tof a couple of times
