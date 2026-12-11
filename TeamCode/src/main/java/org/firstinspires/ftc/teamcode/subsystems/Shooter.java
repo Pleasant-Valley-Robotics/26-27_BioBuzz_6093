@@ -1,14 +1,17 @@
 package org.firstinspires.ftc.teamcode.subsystems;
 
 import com.bylazar.field.PanelsField;
+import com.pedropathing.controllers.Controller;
 import com.pedropathing.ivy.Command;
 import com.pedropathing.math.Pose;
+import com.pedropathing.revhub.drivetrains.CachedMotor;
 import com.qualcomm.robotcore.hardware.CRServo;
 import com.qualcomm.robotcore.hardware.DcMotor;
 import com.qualcomm.robotcore.hardware.DcMotorEx;
 import com.qualcomm.robotcore.hardware.DcMotorSimple;
 import com.qualcomm.robotcore.hardware.HardwareMap;
 import com.qualcomm.robotcore.hardware.Servo;
+import com.qualcomm.robotcore.util.Range;
 
 import static com.pedropathing.ivy.commands.Commands.instant;
 import static com.pedropathing.ivy.commands.Commands.waitMs;
@@ -19,7 +22,7 @@ import static com.pedropathing.ivy.groups.Groups.sequential;
 import java.util.ArrayList;
 
 public class Shooter {
-    private final DcMotorEx shootMotor;
+    private final CachedMotor shootMotor;
     // CRServo stands for Continuous Rotation Servo.
     // Most of the functions are the same, but the way they are sent to the robot changes
     private final CRServo windmillServo;
@@ -27,9 +30,15 @@ public class Shooter {
 
     private double lastVelocity = 0;
 
+    public static double kP = 90.0 / 32767;
+    public static double kI = 0.0 / 32767;
+    public static double kD = 0.0 / 32767;
+    public static double kV = 12.5/ 32767; // This is feedforward, it's 1.0/maxTPS
+    private Controller shooterController;
+
 
     public Shooter(HardwareMap h) {
-        shootMotor = h.get(DcMotorEx.class, "shootMotor");
+        shootMotor = new CachedMotor(h.get(DcMotorEx.class, "shootMotor"), 0.005);
         windmillServo = h.get(CRServo.class, "windmillServo");
         light = h.get(Servo.class, "light");
 
@@ -38,24 +47,44 @@ public class Shooter {
         shootMotor.setDirection(DcMotorSimple.Direction.FORWARD);
         windmillServo.setDirection(DcMotorSimple.Direction.FORWARD);
         // RUN_USING_ENCODER makes the motor send back feedback on how fast it's running
-        shootMotor.setMode(DcMotor.RunMode.RUN_USING_ENCODER);
         // Using that feedback, the robot will adjust to try to reach it's target velocity using PIDF coefficients
 
         //PIDF is it's whole big thing, look it up if you wanna know more
-        shootMotor.setVelocityPIDFCoefficients(90, 0.13, 0.5, 10.75);
+        // We use pedro pathing's Controllers in order to get more control out of pidf
+        // In this case we will scale our controller output by battery voltage to keep it consistent
+        updatePIDFController();
     }
 
     // This isn't used at all right now, but it was used when finding PIDF to update the motor every loop
-    public void setPIDFCoefficients(double p, double i, double d, double f) {
-        shootMotor.setVelocityPIDFCoefficients(p, i, d, f);
+    public void setPIDFCoefficients(double p, double i, double d, double v) {
+        kP = p;
+        kI = i;
+        kD = d;
+        kV = v;
+
+        updatePIDFController();
+    }
+
+    public void updatePIDFController() {
+        shooterController = Controller.pid(kP, kI, kD).plus(Controller.proportionalFeedforward(kV));
+
     }
     public void windmillSetPower(double power) {
         windmillServo.setPower(power);
     }
 
+    public boolean atSpeed() {
+        return Math.abs(getVelocity() - lastVelocity) < 20;
+    }
+    public void setVelocity(int velocity, double voltage) {
+        double currentVelocity = shootMotor.raw().getVelocity();
+        double error = velocity - currentVelocity;
 
-    public void setVelocity(int velocity) {
-        shootMotor.setVelocity(velocity);
+        double rawPower = shooterController.calculate(velocity, error);
+        double compensatedPower = rawPower * (13.0 / currentVelocity);
+
+        compensatedPower = Range.clip(compensatedPower, -1.0, 1.0);
+        shootMotor.setPower(compensatedPower);
         // We save our last velocity so that the light can have a target velocity to determine if we really are at speed or not
         lastVelocity = velocity;
     }
@@ -68,7 +97,7 @@ public class Shooter {
         if (active) {
             if (lastVelocity < 0) {
                 light.setPosition(.7); // This is like purple for backwards
-            } else if (Math.abs(getVelocity() - lastVelocity) < 50) { // If our velocity is within 50 tps of our target
+            } else if (Math.abs(getVelocity() - lastVelocity) < 20) { // If our velocity is within 50 tps of our target
                 if (swapColor) {
                     light.setPosition(.3); // RED
                 } else {
@@ -87,7 +116,7 @@ public class Shooter {
     }
 
     public double getVelocity() {
-        return shootMotor.getVelocity();
+        return shootMotor.raw().getVelocity();
     }
 
     // Go to intake.java if you want an explanation on pedro pathing commands
@@ -98,8 +127,8 @@ public class Shooter {
         return instant(() ->setLight(power));
     }
 
-    public Command setVelocityC(int velocity) {
-        return instant(() -> setVelocity(velocity));
+    public Command setVelocityC(int velocity, double voltage) {
+        return instant(() -> setVelocity(velocity, voltage));
     }
 
     public Command windmillSetPowerC(double power) {
@@ -107,52 +136,19 @@ public class Shooter {
     }
 
     public Command stopC() {
-        return sequential(setVelocityC(0), windmillSetPowerC(0));
+        return instant(this::stop);
     }
 
     // This function return a sequential command, which is basically a collection of other commands run one after another
-    public Command shootC(int velocity, int shots) {
-        return sequential(
-                setVelocityC(velocity),
 
-                waitMs(2500), // This is a built in pedro command that waits for us
-                repeat( // This repeats for an integer amount of times. it takes two commands: commandToRun, and then timesToRun
-                        sequential(
-                                windmillSetPowerC(-0.15),
-                                waitMs(1150),
-                                windmillSetPowerC(0),
-                                waitMs(1300)
-                        ), shots // shots is the number of times to run
-                ),
-                stopC()
-        );
-    }
-
-    public Command shootAllC(int velocity, int msToRun) {
+    public Command shootAllC(int velocity, double voltage, int msToRun) {
         return sequential(
-                setVelocityC(velocity),
+                setVelocityC(velocity, voltage),
                 waitMs(100),
                 windmillSetPowerC(.3),
                 waitMs(msToRun),
-                windmillSetPowerC(0),
-                setVelocityC(0)
-        );
-    }
-
-    public Command shootContinuous(int velocity) {
-        return sequential(
-                setVelocityC(velocity),
-                waitMs(2500),
-                windmillSetPowerC(-0.11),
-                waitMs(5000),
-                windmillSetPowerC(0),
                 stopC()
         );
     }
-
-
-
-
-
 
 }

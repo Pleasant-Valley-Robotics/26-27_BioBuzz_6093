@@ -14,6 +14,7 @@ import com.qualcomm.robotcore.hardware.CRServo;
 import com.qualcomm.robotcore.hardware.DcMotor;
 import com.qualcomm.robotcore.hardware.DcMotorEx;
 import com.qualcomm.robotcore.hardware.DcMotorSimple;
+import com.qualcomm.robotcore.hardware.Gamepad;
 import com.qualcomm.robotcore.hardware.IMU;
 import com.qualcomm.robotcore.hardware.PIDFCoefficients;
 import com.qualcomm.robotcore.hardware.Servo;
@@ -63,7 +64,6 @@ public class CompTeleop extends OpMode {
     private ElapsedTime runtime = new ElapsedTime(); // Tells us how long the opMode has been running
 
 
-
     public void init() {
         // Code here runs once when you press init
 
@@ -79,12 +79,14 @@ public class CompTeleop extends OpMode {
     }
 
     public void loop() {
+        follower.update();
         // Code here runs as fast as possible until you press stop on the control hub
         // Here you would get button presses, calculate motor power, read sensor data, etc.
-        loopCount++;
         if (loopCount % 100 == 0) {
             batteryVoltage = voltageSensor.getVoltage();
         }
+        loopCount++;
+
 
         double forward = -gamepad1.left_stick_y;
         double strafe = -gamepad1.left_stick_x;
@@ -94,7 +96,7 @@ public class CompTeleop extends OpMode {
         double distance =  MathTools.calculateDistance(follower.pose(), DriveTools.chooseTarget(follower));
         // Shoot speed uses distance to find the needed TPS to shoot at the goal
         //      Unfortunately this still isn't the most accurate because our windmill causes uncertainty in the way our pollen enters the shooter
-        int shootSpeed = (int)Math.round(MathTools.calculateNeededTPS(distance)) + (int)Math.round((batteryVoltage - 11.5) * -12);
+        int shootSpeed = (int)Math.round(MathTools.calculateNeededTPS(distance));
 
         // This is pretty self explanatory, right trigger moves forward, left back
         if (gamepad2.right_trigger_pressed || gamepad2.left_trigger_pressed) {
@@ -113,13 +115,13 @@ public class CompTeleop extends OpMode {
         if (gamepad2.yWasPressed()) {swapColors = !swapColors;}
 
         if (shooterValue == 1) {
-            shooter.setVelocity(shootSpeed); // Set velocity targets a specific TPS, while .setPower() runs without encoders and uses straight voltage
+            shooter.setVelocity(shootSpeed, batteryVoltage); // Set velocity targets a specific TPS, while .setPower() runs without encoders and uses straight voltage
             lightActive = true; // Turn on the light so it will update correctly
         } else if (shooterValue == -1) {
-            shooter.setVelocity(-600);
+            shooter.setVelocity(-600, batteryVoltage);
             lightActive = true;
         } else {
-            shooter.setVelocity(0); // Turn off the light so that our opponents don't get to much information
+            shooter.stop(); // Turn off the light so that our opponents don't get to much information
             lightActive = false;
         }
 
@@ -156,10 +158,18 @@ public class CompTeleop extends OpMode {
             ManualDrive.driveOrHold(follower, forward, strafe, rotate);
         }
 
-
+        if (shooter.atSpeed()) {
+            if (!gamepad2.isRumbling()) {
+                gamepad2.rumble(Gamepad.RUMBLE_DURATION_CONTINUOUS);
+            }
+        } else {
+            gamepad2.stopRumble();
+        }
         shooter.updateLight(lightActive, swapColors);
+        // TODO: Disable telemetry for matches, and panels altogether
 
         // We have a bunch of telemetry, not all of it is useful, but in general its better to have too much information than not enough
+        /*
         telemetry.addData("Runtime", runtime);
         telemetry.addData("Target TPS", shootSpeed);
         telemetry.addData("shooterMotor TPS", shooter.getVelocity());
@@ -177,6 +187,7 @@ public class CompTeleop extends OpMode {
         telemetry.addData("Needed velocity", MathTools.calculateNeededVelocity(distance));
         telemetry.addData("Voltage", batteryVoltage);
         telemetry.update();
+         */
 
         // In order to have Panels graph your data, you have to use the format below
         panelsTelemetry.getFtcTelemetry().addData("Target TPS", shootSpeed);
@@ -186,7 +197,5 @@ public class CompTeleop extends OpMode {
         panelsTelemetry.getFtcTelemetry().addData("Needed velocity", MathTools.calculateNeededVelocity(distance));
         panelsTelemetry.getFtcTelemetry().update();
 
-        // Update our pose
-        follower.update();
     }
 }
