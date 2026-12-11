@@ -17,6 +17,7 @@ import com.qualcomm.robotcore.hardware.DcMotorSimple;
 import com.qualcomm.robotcore.hardware.IMU;
 import com.qualcomm.robotcore.hardware.PIDFCoefficients;
 import com.qualcomm.robotcore.hardware.Servo;
+import com.qualcomm.robotcore.hardware.VoltageSensor;
 import com.qualcomm.robotcore.util.ElapsedTime;
 
 
@@ -54,6 +55,9 @@ public class CompTeleop extends OpMode {
 
 
     private boolean autoLockingOn = false;
+    private int loopCount = 0;
+    double batteryVoltage = 0;
+    private VoltageSensor voltageSensor;
 
 
     private ElapsedTime runtime = new ElapsedTime(); // Tells us how long the opMode has been running
@@ -71,12 +75,17 @@ public class CompTeleop extends OpMode {
         intake = new Intake(hardwareMap);
         vision = new Vision(hardwareMap);
 
-        imu = hardwareMap.get(IMU.class, "imu");
+        voltageSensor = hardwareMap.get(VoltageSensor.class, "Control Hub");
     }
 
     public void loop() {
         // Code here runs as fast as possible until you press stop on the control hub
         // Here you would get button presses, calculate motor power, read sensor data, etc.
+        loopCount++;
+        if (loopCount % 100 == 0) {
+            batteryVoltage = voltageSensor.getVoltage();
+        }
+
         double forward = -gamepad1.left_stick_y;
         double strafe = -gamepad1.left_stick_x;
         double rotate = -gamepad1.right_stick_x;
@@ -85,7 +94,7 @@ public class CompTeleop extends OpMode {
         double distance =  MathTools.calculateDistance(follower.pose(), DriveTools.chooseTarget(follower));
         // Shoot speed uses distance to find the needed TPS to shoot at the goal
         //      Unfortunately this still isn't the most accurate because our windmill causes uncertainty in the way our pollen enters the shooter
-        int shootSpeed = (int)Math.round(MathTools.calculateNeededTPS(distance));
+        int shootSpeed = (int)Math.round(MathTools.calculateNeededTPS(distance)) + (int)Math.round((batteryVoltage - 11.5) * -12);
 
         // This is pretty self explanatory, right trigger moves forward, left back
         if (gamepad2.right_trigger_pressed || gamepad2.left_trigger_pressed) {
@@ -166,6 +175,7 @@ public class CompTeleop extends OpMode {
         telemetry.addData("Auto locking target ", DriveTools.autoLockingTarget);
         telemetry.addData("Angle for auto locking", Math.toDegrees(DriveTools.findAutoLockingAngle(follower)));
         telemetry.addData("Needed velocity", MathTools.calculateNeededVelocity(distance));
+        telemetry.addData("Voltage", batteryVoltage);
         telemetry.update();
 
         // In order to have Panels graph your data, you have to use the format below
