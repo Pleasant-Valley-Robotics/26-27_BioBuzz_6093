@@ -19,4 +19,3 @@ public class HelloWorld extends OpMode {
     }
 
 }
-
