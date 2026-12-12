@@ -107,13 +107,13 @@ public class SoloPracticeTele extends OpMode {
         shooterValue = motorsActive;
 
         if (shooterValue == 1) {
-            shooter.setVelocity(shootSpeed, 12.5); // Set velocity targets a specific TPS, while .setPower() runs without encoders and uses straight voltage
+            shooter.setVelocity(shootSpeed); // Set velocity targets a specific TPS, while .setPower() runs without encoders and uses straight voltage
             lightActive = true; // Turn on the light so it will update correctly
         } else if (shooterValue == -1) {
-            shooter.setVelocity(-600, 12.5);
+            shooter.setVelocity(-600);
             lightActive = true;
         } else {
-            shooter.stop(); // Turn off the light so that our opponents don't get to much information
+            shooter.setVelocity(0); // Turn off the light so that our opponents don't get to much information
             lightActive = false;
         }
 
