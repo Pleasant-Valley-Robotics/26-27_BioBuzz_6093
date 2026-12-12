@@ -3,22 +3,23 @@ package org.firstinspires.ftc.teamcode.subsystems;
 import static com.pedropathing.ivy.commands.Commands.instant;
 
 import com.pedropathing.ivy.Command;
+import com.pedropathing.revhub.drivetrains.CachedMotor;
 import com.qualcomm.robotcore.hardware.CRServo;
 import com.qualcomm.robotcore.hardware.DcMotor;
 import com.qualcomm.robotcore.hardware.DcMotorEx;
 import com.qualcomm.robotcore.hardware.DcMotorSimple;
 import com.qualcomm.robotcore.hardware.HardwareMap;
-
+import com.qualcomm.robotcore.util.Range;
 
 
 public class Intake {
     // This class is pretty simple, not much of anything beyond basic setPower commands
-    private final DcMotorEx intakeMotor;
+    private final CachedMotor intakeMotor;
     private final CRServo leftIntakeServo;
     private final CRServo rightIntakeServo;
 
     public Intake(HardwareMap h) {
-        intakeMotor = h.get(DcMotorEx.class, "intakeMotor");
+        intakeMotor = new CachedMotor(h.get(DcMotorEx.class, "intakeMotor"), 0.01);
         leftIntakeServo = h.get(CRServo.class, "leftIntakeServo");
         rightIntakeServo = h.get(CRServo.class, "rightIntakeServo");
 
@@ -28,16 +29,13 @@ public class Intake {
         intakeMotor.setDirection(DcMotorSimple.Direction.FORWARD);
         leftIntakeServo.setDirection(DcMotorSimple.Direction.REVERSE);
         rightIntakeServo.setDirection(DcMotorSimple.Direction.FORWARD);
-
-        // This is set as RUN_USING_ENCODER despite the fact that we don't have an encoder plugged into the intake motor
-        // This is pretty stupid, but it doesn't actually matter cause we only use setPower commands, not setVelocity commands
-        intakeMotor.setMode(DcMotor.RunMode.RUN_USING_ENCODER);
     }
 
     public void setPower(double power) {
-        intakeMotor.setPower(power);
-        leftIntakeServo.setPower(power);
-        rightIntakeServo.setPower(power);
+        double actualPower = Range.clip(power, -.6, .6);
+        intakeMotor.setPower(actualPower);
+        leftIntakeServo.setPower(actualPower);
+        rightIntakeServo.setPower(actualPower);
     }
 
     public void stop() {
@@ -57,7 +55,7 @@ public class Intake {
         // When you don't need any parameters, you can do this::function.
         return instant(this::stop);
     }
-    public double getPower() {return intakeMotor.getPower();}
+    public double getPower() {return intakeMotor.raw().getPower();}
 
 
 }

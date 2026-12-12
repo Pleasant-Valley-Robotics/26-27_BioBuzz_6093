@@ -21,6 +21,7 @@ import com.pedropathing.math.Pose;
 import com.pedropathing.paths.Path;
 import com.qualcomm.robotcore.eventloop.opmode.Autonomous;
 import com.qualcomm.robotcore.eventloop.opmode.LinearOpMode;
+import com.qualcomm.robotcore.hardware.VoltageSensor;
 
 import org.firstinspires.ftc.teamcode.pedro.Constants;
 import org.firstinspires.ftc.teamcode.subsystems.Intake;
@@ -76,6 +77,9 @@ public class Shoot16 extends LinearOpMode {
     private boolean repositioning = false; // This is true if our robot is driving from one side of the field to the other after not seeing april tags
     private boolean hasBalls = true; // If we have balls to shoot
 
+    private VoltageSensor voltageSensor;
+    private double voltage = 0.0;
+    private int loopCount = 0;
 
 
     // Autonomous routine
@@ -86,7 +90,7 @@ public class Shoot16 extends LinearOpMode {
                 deadline( // Deadline functions let other commands run until the first one finishes - in this case a 24.5 second wait
                         waitMs(24250), // 26 Seconds to finish otherwise park runs early
                         sequential(
-                            shooter.setVelocityC(1255),
+                            shooter.setVelocityC(1255, voltage),
                             conditional(
                                     () -> Storage.close, // Drive to position based off start
                                     instant(() -> currentTarget = shootClose),
@@ -123,7 +127,7 @@ public class Shoot16 extends LinearOpMode {
                             intake.setPowerC(0),
                             setHasBalls(true),
 
-                            shooter.setVelocityC(1255),
+                            shooter.setVelocityC(1255, voltage),
                             lazy(() -> follow(follower, AutoTools.buildPathLinearLine(follower.pose(), currentTarget))),
                             intake.setPowerC(1.0),
 
@@ -185,6 +189,7 @@ public class Shoot16 extends LinearOpMode {
         vision = new Vision(hardwareMap);
         intake = new Intake(hardwareMap);
         shooter = new Shooter(hardwareMap);
+        voltageSensor = hardwareMap.get(VoltageSensor.class, "Control Hub");
 
         if (Storage.parkClose) {
             park =  closePark;
@@ -197,11 +202,18 @@ public class Shoot16 extends LinearOpMode {
 
         while (opModeIsActive()) {
             follower.update();
+            if (loopCount % 100 == 0) {
+                voltage = voltageSensor.getVoltage();
+            }
+            loopCount++;
+
             Scheduler.execute();
+
 
             telemetry.addData("x", follower.pose().x());
             telemetry.addData("y", follower.pose().y());
             telemetry.addData("heading", follower.pose().heading());
+            telemetry.addData("Voltage", voltage);
 
             if (follower.currentPath() != null) {
                 telemetry.addData("Current path distance remaining", follower.distanceToEndpoint());
@@ -269,7 +281,7 @@ public class Shoot16 extends LinearOpMode {
                     ),
 
                 sequential(
-                    shooter.shootAllC(1255, 4500),
+                    shooter.shootAllC(1255, voltage, 4500),
                     shooter.stopC(),
                     intake.stopC(),
                     setHasBalls(false)
@@ -335,25 +347,6 @@ public class Shoot16 extends LinearOpMode {
             currentTarget = shootFar;
         } else {
             currentTarget = shootClose;
-        }
-    }
-
-    private Command preShoot(int velocity) { // Drive to the correct position and speed up before we get there
-        if (currentTarget == shootClose) {
-            return sequential(
-                    lazy(() -> follow(follower, AutoTools.buildPathLinearLine(follower.pose(), cornerClose))),
-                    shooter.setVelocityC(velocity),
-                    lazy(() -> follow(follower, AutoTools.buildPathLinearLine(follower.pose(), shootClose))),
-                    intake.setPowerC(1.0)
-            );
-        }
-        else {
-            return sequential(
-                    lazy(() -> follow(follower, AutoTools.buildPathLinearLine(follower.pose(), cornerFar))),
-                    shooter.setVelocityC(velocity),
-                    lazy(() -> follow(follower, AutoTools.buildPathLinearLine(follower.pose(), shootFar))),
-                    intake.setPowerC(1.0)
-            );
         }
     }
 
