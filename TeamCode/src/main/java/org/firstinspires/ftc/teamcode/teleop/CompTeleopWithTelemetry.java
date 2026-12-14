@@ -1,9 +1,5 @@
 package org.firstinspires.ftc.teamcode.teleop;
 
-import com.bylazar.configurables.annotations.Configurable;
-import com.bylazar.field.PanelsField;
-import com.bylazar.panels.Panels;
-import com.bylazar.telemetry.PanelsTelemetry;
 import com.pedropathing.drivetrain.Drivetrain;
 import com.pedropathing.follower.Follower;
 import com.pedropathing.follower.ManualDrive;
@@ -33,8 +29,7 @@ import org.firstinspires.ftc.teamcode.tools.Storage;
 
 // If you want Configurable to work correctly, you need to comment out slothLoad and autoTune.
 // That's line 47 in the teamcode build.gradle file and line 19 in build.dependencies.gradle
-@Configurable
-@TeleOp(name="THIS ONE JESSE --->>>>> Teleop for comp")
+@TeleOp(name="Telemetry comp tele")
 public class CompTeleopWithTelemetry extends OpMode {
 
     // Define our different subsystems - This has to be done here, otherwise they wouldn't be accessible in multiple functions at once
@@ -44,8 +39,8 @@ public class CompTeleopWithTelemetry extends OpMode {
     private Vision vision;
 
     // Panels Telemetry and Panels Field are both parts of the panels package. They use .INSTANCE because they were originally written in Kotlin
-    private final PanelsTelemetry panelsTelemetry = PanelsTelemetry.INSTANCE;
-    private final PanelsField panelsField = PanelsField.INSTANCE;
+    //private final PanelsTelemetry panelsTelemetry = PanelsTelemetry.INSTANCE;
+    //private final PanelsField panelsField = PanelsField.INSTANCE;
     private Pose holdPose = new Pose(0, 0); // Hold pose is used to hold the pose while auto locking, and should probably be local, not global
     private int shooterValue = 0; // Shooter value tells the shooter which way to spin
 
@@ -58,6 +53,7 @@ public class CompTeleopWithTelemetry extends OpMode {
     private int loopCount = 0;
     double batteryVoltage = 0;
     private VoltageSensor voltageSensor;
+    public static int shootSpeed = 1200;
 
 
     private ElapsedTime runtime = new ElapsedTime(); // Tells us how long the opMode has been running
@@ -79,6 +75,7 @@ public class CompTeleopWithTelemetry extends OpMode {
 
     public void loop() {
         follower.update();
+        shooter.updatePIDFController();
         // Code here runs as fast as possible until you press stop on the control hub
         // Here you would get button presses, calculate motor power, read sensor data, etc.
         if (loopCount % 100 == 0) {
@@ -95,7 +92,6 @@ public class CompTeleopWithTelemetry extends OpMode {
         double distance =  MathTools.calculateDistance(follower.pose(), DriveTools.chooseTarget(follower));
         // Shoot speed uses distance to find the needed TPS to shoot at the goal
         //      Unfortunately this still isn't the most accurate because our windmill causes uncertainty in the way our pollen enters the shooter
-        int shootSpeed = (int)Math.round(MathTools.calculateNeededTPS(distance));
 
         // This is pretty self explanatory, right trigger moves forward, left back
         if (gamepad2.right_trigger_pressed || gamepad2.left_trigger_pressed) {
@@ -157,13 +153,7 @@ public class CompTeleopWithTelemetry extends OpMode {
             ManualDrive.driveOrHold(follower, forward, strafe, rotate);
         }
 
-        if (shooter.atSpeed()) {
-            if (!gamepad2.isRumbling()) {
-                gamepad2.rumble(Gamepad.RUMBLE_DURATION_CONTINUOUS);
-            }
-        } else {
-            gamepad2.stopRumble();
-        }
+
         shooter.updateLight(lightActive, swapColors);
         // TODO: Disable telemetry for matches, and panels altogether
 
@@ -188,6 +178,7 @@ public class CompTeleopWithTelemetry extends OpMode {
 
 
         // In order to have Panels graph your data, you have to use the format below
+        /*
         panelsTelemetry.getFtcTelemetry().addData("Target TPS", shootSpeed);
         panelsTelemetry.getFtcTelemetry().addData("Current TPS", shooter.getVelocity());
         panelsTelemetry.getFtcTelemetry().addData("shooterMotor RPM", (shooter.getVelocity()/26)*60);
@@ -195,5 +186,6 @@ public class CompTeleopWithTelemetry extends OpMode {
         panelsTelemetry.getFtcTelemetry().addData("Needed velocity", MathTools.calculateNeededVelocity(distance));
         panelsTelemetry.getFtcTelemetry().update();
 
+         */
     }
 }

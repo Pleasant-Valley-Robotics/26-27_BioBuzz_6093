@@ -1,6 +1,5 @@
 package org.firstinspires.ftc.teamcode.subsystems;
 
-import com.bylazar.field.PanelsField;
 import com.pedropathing.controllers.Controller;
 import com.pedropathing.ivy.Command;
 import com.pedropathing.math.Pose;
@@ -14,13 +13,14 @@ import com.qualcomm.robotcore.hardware.Servo;
 import com.qualcomm.robotcore.util.Range;
 
 import static com.pedropathing.ivy.commands.Commands.instant;
+import static com.pedropathing.ivy.commands.Commands.lazy;
 import static com.pedropathing.ivy.commands.Commands.waitMs;
 import static com.pedropathing.ivy.groups.Groups.deadline;
+import static com.pedropathing.ivy.groups.Groups.loop;
 import static com.pedropathing.ivy.groups.Groups.repeat;
 import static com.pedropathing.ivy.groups.Groups.sequential;
 
 import java.util.ArrayList;
-
 public class Shooter {
     private final CachedMotor shootMotor;
     // CRServo stands for Continuous Rotation Servo.
@@ -30,10 +30,10 @@ public class Shooter {
 
     private double lastVelocity = 0;
 
-    public static double kP = 90.0 / 32767;
+    public static double kP = .0038666585283974730674153874325;
     public static double kI = 0.0 / 32767;
     public static double kD = 0.0 / 32767;
-    public static double kV = 12.5/ 32767; // This is feedforward, it's 1.0/maxTPS
+    public static double kV = 0.0003794814; // This is feedforward, it's 1.0/maxTPS
     private Controller shooterController;
 
 
@@ -41,6 +41,7 @@ public class Shooter {
         shootMotor = new CachedMotor(h.get(DcMotorEx.class, "shootMotor"), 0.005);
         windmillServo = h.get(CRServo.class, "windmillServo");
         light = h.get(Servo.class, "light");
+
 
 
         shootMotor.setZeroPowerBehavior(DcMotor.ZeroPowerBehavior.BRAKE);
@@ -81,7 +82,7 @@ public class Shooter {
         double error = velocity - currentVelocity;
 
         double rawPower = shooterController.calculate(velocity, error);
-        double compensatedPower = rawPower * (13.0 / currentVelocity);
+        double compensatedPower = rawPower * (12.0 / voltage);
 
         compensatedPower = Range.clip(compensatedPower, -1.0, 1.0);
         shootMotor.setPower(compensatedPower);
@@ -128,7 +129,7 @@ public class Shooter {
     }
 
     public Command setVelocityC(int velocity, double voltage) {
-        return instant(() -> setVelocity(velocity, voltage));
+        return lazy(() -> instant(() -> setVelocity(velocity, voltage)));
     }
 
     public Command windmillSetPowerC(double power) {
@@ -143,8 +144,12 @@ public class Shooter {
 
     public Command shootAllC(int velocity, double voltage, int msToRun) {
         return sequential(
-                setVelocityC(velocity, voltage),
-                waitMs(100),
+                deadline(
+                    waitMs(100),
+                    loop(
+                        lazy(() ->setVelocityC(velocity, voltage))
+                    )
+                ),
                 windmillSetPowerC(.3),
                 waitMs(msToRun),
                 stopC()

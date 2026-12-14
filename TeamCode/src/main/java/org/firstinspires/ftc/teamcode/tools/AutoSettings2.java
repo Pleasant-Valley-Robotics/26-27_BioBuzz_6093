@@ -23,21 +23,21 @@ public class AutoSettings2 extends LinearOpMode {
 
             telemetry.addLine("Color is currently " + (Storage.color == 1 ?
                     "<font color='blue'><b>blue</b></font>" : "<font color='red'><b>red</b></font>") + ".");
-            telemetry.addLine("         <font color='black'>Press x to toggle</font>");
+            telemetry.addLine("         Press x to toggle");
             telemetry.addLine();
 
             telemetry.addLine("Set auto is currently " + (Storage.close ?
                     "<font color='green'><b>on garden side</b></font>" : "<font color='red'><b>not garden side</b></font>") + ".");
-            telemetry.addLine("         <font color='black'>Press a to toggle</font>");
+            telemetry.addLine("         Press a to toggle");
             telemetry.addLine();
 
             telemetry.addLine("Set park is currently " + (Storage.parkClose ?
                     "<font color='green'><b>on garden side</b></font>" : "<font color='red'><b>not garden side</b></font>") + ".");
-            telemetry.addLine("         <font color='black'>Press y to toggle</font>");
+            telemetry.addLine("         Press y to toggle");
             telemetry.addLine();
 
             telemetry.addLine("Wait is currently <font color='black'><b>" + Storage.MSWaitForTip + " milliseconds</b></font>" + ".");
-            telemetry.addLine("         <font color='black'>Control with dPad</font>");
+            telemetry.addLine("         Control with dPad");
 
             telemetry.update();
         }

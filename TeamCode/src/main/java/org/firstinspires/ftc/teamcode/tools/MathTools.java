@@ -26,10 +26,9 @@ public class MathTools {
     public static double calculateNeededTPS(double distance) {
         // This is just a quart function we found with a regression model
         return (
-                (7.269819343 * Math.pow(10, -5)) * Math.pow(distance, 4) +
-                        (-0.0216330485) * Math.pow(distance, 3) +
-                        (2.337016932) * Math.pow(distance, 2) +
-                        (-104.6395725) * distance + 2949.474477
+                    (-0.0088293) * Math.pow(distance, 3) +
+                    (1.52604) * Math.pow(distance, 2) +
+                    (-82.21307) * distance + 2685.0636
         );
     }
     public static InterpLUT populateInterpLUT() {

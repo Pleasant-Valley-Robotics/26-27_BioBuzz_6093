@@ -1,8 +1,5 @@
 package org.firstinspires.ftc.teamcode.teleop;
 
-import com.bylazar.configurables.annotations.Configurable;
-import com.bylazar.field.PanelsField;
-import com.bylazar.telemetry.PanelsTelemetry;
 import com.pedropathing.follower.Follower;
 import com.pedropathing.follower.ManualDrive;
 import com.pedropathing.math.Pose;
@@ -20,7 +17,6 @@ import org.firstinspires.ftc.teamcode.tools.MathTools;
 
 // If you want Configurable to work correctly, you need to comment out slothLoad and autoTune.
 // That's line 47 in the teamcode build.gradle file and line 19 in build.dependencies.gradle
-@Configurable
 @TeleOp(name="Solo Practice Teleop")
 public class SoloPracticeTele extends OpMode {
 
@@ -32,8 +28,8 @@ public class SoloPracticeTele extends OpMode {
     private Vision vision;
 
     // Panels Telemetry and Panels Field are both parts of the panels package. They use .INSTANCE because they were originally written in Kotlin
-    private final PanelsTelemetry panelsTelemetry = PanelsTelemetry.INSTANCE;
-    private final PanelsField panelsField = PanelsField.INSTANCE;
+    //private final PanelsTelemetry panelsTelemetry = PanelsTelemetry.INSTANCE;
+    //private final PanelsField panelsField = PanelsField.INSTANCE;
     private Pose holdPose = new Pose(0, 0); // Hold pose is used to hold the pose while auto locking, and should probably be local, not global
     private int shooterValue = 0; // Shooter value tells the shooter which way to spin
 
@@ -175,12 +171,15 @@ public class SoloPracticeTele extends OpMode {
         telemetry.update();
 
         // In order to have Panels graph your data, you have to use the format below
+        /*
         panelsTelemetry.getFtcTelemetry().addData("Target TPS", shootSpeed);
         panelsTelemetry.getFtcTelemetry().addData("Current TPS", shooter.getVelocity());
         panelsTelemetry.getFtcTelemetry().addData("shooterMotor RPM", (shooter.getVelocity()/26)*60);
         panelsTelemetry.getFtcTelemetry().addData("Distance to goal",distance);
         panelsTelemetry.getFtcTelemetry().addData("Needed velocity", MathTools.calculateNeededVelocity(distance));
         panelsTelemetry.getFtcTelemetry().update();
+
+         */
 
         // Update our pose
         follower.update();

@@ -1,9 +1,6 @@
 package org.firstinspires.ftc.teamcode.teleop;
 
-import com.bylazar.configurables.annotations.Configurable;
-import com.bylazar.field.PanelsField;
-import com.bylazar.panels.Panels;
-import com.bylazar.telemetry.PanelsTelemetry;
+
 import com.pedropathing.drivetrain.Drivetrain;
 import com.pedropathing.follower.Follower;
 import com.pedropathing.follower.ManualDrive;
@@ -33,7 +30,6 @@ import org.firstinspires.ftc.teamcode.tools.Storage;
 
 // If you want Configurable to work correctly, you need to comment out slothLoad and autoTune.
 // That's line 47 in the teamcode build.gradle file and line 19 in build.dependencies.gradle
-@Configurable
 @TeleOp(name="THIS ONE JESSE --->>>>> Teleop for comp")
 public class CompTeleop extends OpMode {
 
@@ -45,8 +41,6 @@ public class CompTeleop extends OpMode {
     private Vision vision;
 
     // Panels Telemetry and Panels Field are both parts of the panels package. They use .INSTANCE because they were originally written in Kotlin
-    private final PanelsTelemetry panelsTelemetry = PanelsTelemetry.INSTANCE;
-    private final PanelsField panelsField = PanelsField.INSTANCE;
     private Pose holdPose = new Pose(0, 0); // Hold pose is used to hold the pose while auto locking, and should probably be local, not global
     private int shooterValue = 0; // Shooter value tells the shooter which way to spin
 
@@ -158,13 +152,7 @@ public class CompTeleop extends OpMode {
             ManualDrive.driveOrHold(follower, forward, strafe, rotate);
         }
 
-        if (shooter.atSpeed()) {
-            if (!gamepad2.isRumbling()) {
-                gamepad2.rumble(Gamepad.RUMBLE_DURATION_CONTINUOUS);
-            }
-        } else {
-            gamepad2.stopRumble();
-        }
+
         shooter.updateLight(lightActive, swapColors);
         // TODO: Disable telemetry for matches, and panels altogether
 
@@ -187,7 +175,7 @@ public class CompTeleop extends OpMode {
         telemetry.addData("Needed velocity", MathTools.calculateNeededVelocity(distance));
         telemetry.addData("Voltage", batteryVoltage);
         telemetry.update();
-         */
+
 
         // In order to have Panels graph your data, you have to use the format below
         panelsTelemetry.getFtcTelemetry().addData("Target TPS", shootSpeed);
@@ -196,6 +184,6 @@ public class CompTeleop extends OpMode {
         panelsTelemetry.getFtcTelemetry().addData("Distance to goal",distance);
         panelsTelemetry.getFtcTelemetry().addData("Needed velocity", MathTools.calculateNeededVelocity(distance));
         panelsTelemetry.getFtcTelemetry().update();
-
+        */
     }
 }

@@ -1,6 +1,5 @@
 package org.firstinspires.ftc.teamcode.tools;
 
-import com.bylazar.configurables.annotations.Configurable;
 import com.pedropathing.follower.Follower;
 import com.pedropathing.follower.ManualDrive;
 import com.pedropathing.math.Pose;
@@ -9,11 +8,11 @@ import com.qualcomm.robotcore.hardware.IMU;
 import org.firstinspires.ftc.robotcore.external.navigation.AngleUnit;
 import org.firstinspires.ftc.teamcode.subsystems.Vision;
 
-@Configurable
+
 public class DriveTools {
     // Mostly tools for auto locking
-    public static final Pose autolockingTargetB = new Pose(57.889, 53.442);
-    public static final Pose autolockingTargetF = new Pose(57.59, 88.058);
+    public static final Pose autolockingTargetB = new Pose(56.889, 53.442);
+    public static final Pose autolockingTargetF = new Pose(56.889, 88.058);
     public static Pose autoLockingTarget = autolockingTargetB;
     public static double kPLimelight = .05;
     public static double kPOdometry = 1.0;
