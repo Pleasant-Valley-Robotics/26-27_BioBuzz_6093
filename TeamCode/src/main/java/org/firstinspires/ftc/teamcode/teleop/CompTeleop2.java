@@ -7,6 +7,8 @@ import com.qualcomm.hardware.lynx.LynxModule;
 import com.qualcomm.robotcore.eventloop.opmode.OpMode;
 import com.qualcomm.robotcore.eventloop.opmode.TeleOp;
 import com.qualcomm.robotcore.hardware.Gamepad;
+import com.qualcomm.robotcore.hardware.VoltageSensor;
+import com.qualcomm.robotcore.util.ElapsedTime;
 
 import org.firstinspires.ftc.teamcode.pedro.Constants;
 import org.firstinspires.ftc.teamcode.subsystems.Intake;
@@ -19,68 +21,84 @@ import org.firstinspires.ftc.teamcode.tools.DriveTools;
 import org.firstinspires.ftc.teamcode.tools.MathTools;
 import org.firstinspires.ftc.teamcode.tools.PoseLibrary;
 import org.firstinspires.ftc.teamcode.tools.Storage;
+import org.firstinspires.ftc.teamcode.utils.HzCounter;
 
+import java.lang.reflect.Array;
+import java.util.ArrayList;
 import java.util.List;
+import java.util.PriorityQueue;
+import java.util.TreeMap;
 
-@TeleOp(name="Comp Teleop v2")
+@TeleOp(name="Comp Teleop v2 (with telemetry)")
 public class CompTeleop2 extends OpMode {
+
+
+    private ElapsedTime voltageTimer;
+    private VoltageSensor voltageSensor;
+    private List<LynxModule> allHubs;
+    private HzCounter hzCounter;
+
     private Follower follower;
     private Intake intake;
-    private Lights lights;
     private Transfer transfer;
     private Turret turret;
     private Shooter shooter;
-    private Vision vision;
 
-    private List<LynxModule> allHubs;
-
+    private double voltage = 13.0;
     private boolean transferForward = false;
     private int shooterValue = 1;
-    private double lastRuntime = 0;
     boolean rumbling = false;
     boolean rezeroing = false;
 
 
+
     public void init() {
+        resetRuntime();
+        voltageTimer = new ElapsedTime();
         allHubs = hardwareMap.getAll(LynxModule.class);
+        voltageSensor = hardwareMap.get(VoltageSensor.class, "Control Hub");
+        hzCounter = new HzCounter();
+
+        follower = Constants.create(hardwareMap);
+        intake = new Intake(hardwareMap);
+        transfer = new Transfer(hardwareMap);
+        turret = new Turret(hardwareMap, true);
+        shooter = new Shooter(hardwareMap);
+
         // Enable manual bulk caching
         for (LynxModule hub : allHubs) {
             hub.setBulkCachingMode(LynxModule.BulkCachingMode.MANUAL);
         }
         // This makes it so that sensors are saved once at the start of the loop instead of pulling in the middle of one
 
-        follower = Constants.create(hardwareMap);
-        intake = new Intake(hardwareMap);
-        lights = new Lights(hardwareMap);
-        transfer = new Transfer(hardwareMap);
-        turret = new Turret(hardwareMap, true);
-        shooter = new Shooter(hardwareMap);
-        vision = new Vision(hardwareMap);
 
         telemetry.setMsTransmissionInterval(100);
+    }
+
+    public void init_loop() {
+        hzCounter.update();
+        telemetry.addData("Min hz", hzCounter.min());
+        telemetry.addData("Max hz", hzCounter.max());
+        telemetry.addData("Mean hz", hzCounter.mean());
         telemetry.addData("Robot Pose", follower.pose());
         telemetry.update();
     }
 
-    public void start() {
-        resetRuntime();
-    }
-
     public void loop() {
-        double startTime = System.nanoTime();
         for (LynxModule hub : allHubs) {
             hub.clearBulkCache();
+        }
+        if (voltageTimer.milliseconds() > 250) {
+            voltage = voltageSensor.getVoltage();
+            voltageTimer.reset();
         }
         follower.update();
 
         // CALCULATED VALUES HERE
-        lastRuntime = getRuntime();
-
         Pose robotPose = follower.pose();
         Pose targetPose = DriveTools.chooseTarget(robotPose);
 
         double distance = MathTools.calculateDistance(follower.pose(), targetPose);
-        double visionError = vision.findErrorForAutoLocking(Storage.color, DriveTools.isFar(robotPose));
         int launchSpeedTPS = (int) Math.round(MathTools.calculateNeededTPS(distance));
         double turretTurnPower = 0;
 
@@ -90,11 +108,11 @@ public class CompTeleop2 extends OpMode {
         double strafe = -gamepad1.left_stick_x;
         double rotate = -gamepad1.right_stick_x;
 
+        boolean slowMode = gamepad1.right_trigger_pressed;
         double intakePower = gamepad2.left_stick_y;
         boolean intakeFlowerDown = gamepad2.left_trigger_pressed;
         boolean turretDebug = gamepad2.dpad_right;
         boolean transferOpen = gamepad2.right_trigger_pressed;
-        boolean slowMode = gamepad1.right_trigger_pressed;
 
 
 
@@ -130,8 +148,8 @@ public class CompTeleop2 extends OpMode {
 
 
         // SHOOTER CODE HERE
-        if (shooterValue == -1) {shooter.setTPS(-600);}
-        else if (shooterValue == 1) {shooter.setTPS(launchSpeedTPS);}
+        if (shooterValue == -1) {shooter.setVelocity(-600, voltage);}
+        else if (shooterValue == 1) {shooter.setVelocity(launchSpeedTPS, voltage);}
         else {shooter.stop();}
 
         // TURRET CODE HERE
@@ -146,17 +164,13 @@ public class CompTeleop2 extends OpMode {
                 turret.autoAim(robotPose.heading(), robotPose.heading());
             }
         } else {
-            if (!Double.isNaN(visionError)) {
-                turretTurnPower = turret.autoAimLL(visionError);
-            } else {
-                turretTurnPower = turret.autoAim(Math.toDegrees(follower.pose().heading()), Math.toDegrees(targetPose.heading()));
-            }
+            turretTurnPower = turret.autoAim(Math.toDegrees(follower.pose().heading()), Math.toDegrees(targetPose.heading()));
         }
 
         // FEEDBACK HERE
         if (shooter.atSpeed() && !rumbling) {
             rumbling = true;
-            gamepad2.rumble(Gamepad.RUMBLE_DURATION_CONTINUOUS);
+            gamepad2.rumble(300);
         } else if (!shooter.atSpeed() && rumbling) {
             rumbling = false;
             gamepad2.stopRumble();
@@ -164,10 +178,8 @@ public class CompTeleop2 extends OpMode {
 
         // Lights would also go here but we don't have any right now
 
-
         // TELEMETRY
         telemetry.addData("Runtime", getRuntime());
-        telemetry.addData("Delta Time", System.nanoTime() - startTime);
         telemetry.addData("Current Position", follower.pose());
         telemetry.addLine();
         telemetry.addData("Drive Controls (Forward, Strafe, Rotate)", new Pose(forward, strafe, rotate));
@@ -177,8 +189,7 @@ public class CompTeleop2 extends OpMode {
         telemetry.addData("Target Pose", targetPose);
         telemetry.addData("Distance To Goal", distance);
         telemetry.addData("Target shooter speed", launchSpeedTPS);
-        telemetry.addData("Actual shooter speed", shooter.getSpeed());
-        telemetry.addData("Vision Error", visionError);
+        telemetry.addData("Actual shooter speed", shooter.getTPS());
         telemetry.addData("Turret Turn Power", turretTurnPower);
         telemetry.addLine();
 

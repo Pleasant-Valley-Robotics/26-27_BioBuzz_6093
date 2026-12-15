@@ -1,55 +1,71 @@
 package org.firstinspires.ftc.teamcode.subsystems;
 
 import com.bylazar.configurables.annotations.Configurable;
+import com.pedropathing.controllers.Controller;
+import com.pedropathing.revhub.drivetrains.CachedMotor;
 import com.qualcomm.robotcore.hardware.DcMotor;
 import com.qualcomm.robotcore.hardware.DcMotorEx;
 import com.qualcomm.robotcore.hardware.DcMotorSimple;
 import com.qualcomm.robotcore.hardware.HardwareMap;
-import com.qualcomm.robotcore.hardware.PIDFCoefficients;
-
-import org.firstinspires.ftc.teamcode.utils.VelocityCachedMotor;
+import com.qualcomm.robotcore.util.Range;
 
 @Configurable
 public class Shooter {
-    private final VelocityCachedMotor motor;
-    private int lastSpeed = 0;
+    private final CachedMotor motor;
+    private int targetVelocity = 0;
 
-    public static double kP = 90.0;
-    public static double kI = 0.13;
-    public static double kD = 0.5;
-    public static double kF = 10.75;
+    public static double kP = 90.0 / 32767;
+    public static double kI = 0.0 / 32767;
+    public static double kD = 0.0 / 32767;
+    public static double kV = 12.5/ 32767; // This is feedforward, it's 1.0/maxTPS
+    private Controller shooterController;
+
 
     public Shooter(HardwareMap h) {
-        motor = new VelocityCachedMotor(h.get(DcMotorEx.class, "shooterMotor"), 5.0);
+        motor = new CachedMotor(h.get(DcMotorEx.class, "shooterMotor"), 0.005);
 
-        motor.setMode(DcMotor.RunMode.RUN_USING_ENCODER);
         motor.setZeroPowerBehavior(DcMotor.ZeroPowerBehavior.BRAKE);
 
         motor.setDirection(DcMotorSimple.Direction.FORWARD);
-        motor.setVelocityPIDF(new PIDFCoefficients(kP, kI, kD,kF));
+        updatePIDFController();
     }
 
-    public void updatePIDF() {
-        motor.setVelocityPIDF(new PIDFCoefficients(kP, kI, kD,kF));
+    public void updatePIDFController() {
+        shooterController = Controller.pid(kP, kI, kD).plus(Controller.proportionalFeedforward(kV));
+
     }
 
-    public void setTPS(int t) {
-        lastSpeed = t;
-        motor.setVelocity(t);
+    public void setPIDFCoefficients(double p, double i, double d, double v) {
+        kP = p;
+        kI = i;
+        kD = d;
+        kV = v;
+
+        updatePIDFController();
     }
 
-    public double getSpeed() {
+    public void setVelocity(int velocity, double voltage) {
+        double currentVelocity = motor.raw().getVelocity();
+        double error = velocity - currentVelocity;
+
+        double rawPower = shooterController.calculate(velocity, error);
+        double compensatedPower = rawPower * (13.0 / currentVelocity);
+
+        compensatedPower = Range.clip(compensatedPower, -1.0, 1.0);
+        motor.setPower(compensatedPower);
+
+        targetVelocity = velocity;
+    }
+
+    public double getTPS() {
         return motor.raw().getVelocity();
     }
 
     public boolean atSpeed() {
-        if (lastSpeed == 0) {return false;}
-
-        int tolerance = 20;
-        return (Math.abs(motor.raw().getVelocity() - lastSpeed) <= tolerance);
+        return Math.abs(getTPS() - targetVelocity) < 20;
     }
 
     public void stop() {
-        setTPS(0);
+        setVelocity(0, 0);
     }
 }

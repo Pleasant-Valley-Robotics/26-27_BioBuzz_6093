@@ -7,6 +7,7 @@ import com.qualcomm.robotcore.hardware.DcMotorSimple;
 import com.qualcomm.robotcore.hardware.PIDFCoefficients;
 
 public class VelocityCachedMotor {
+    // These are bad. Don't use them. Use a normal cached motor with pedro's pidf controller instead
     private final DcMotorEx motor;
 
     private double velocity = 0;
