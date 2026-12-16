@@ -14,17 +14,12 @@ import com.qualcomm.robotcore.hardware.VoltageSensor;
 import org.firstinspires.ftc.teamcode.pedro.Constants;
 import org.firstinspires.ftc.teamcode.subsystems.Intake;
 import org.firstinspires.ftc.teamcode.subsystems.Shooter;
-import org.firstinspires.ftc.teamcode.subsystems.Transfer;
-import org.firstinspires.ftc.teamcode.subsystems.Turret;
 import org.firstinspires.ftc.teamcode.tools.Storage;
-import org.firstinspires.ftc.teamcode.utils.HzCounter;
 
 @Autonomous(name = "Auto - 16 Shot", group = "Autonomous")
 public class Shoot16 extends LinearOpMode {
     private Follower follower;
     private Intake intake;
-    private Transfer transfer;
-    private Turret turret;
     private Shooter shooter;
 
     private VoltageSensor voltageSensor;
@@ -46,13 +41,11 @@ public class Shoot16 extends LinearOpMode {
         follower.update();
 
         intake = new Intake(hardwareMap);
-        transfer = new Transfer(hardwareMap);
-        turret = new Turret(hardwareMap, false);
         shooter = new Shooter(hardwareMap);
 
         voltageSensor = hardwareMap.get(VoltageSensor.class, "Control Hub");
         waitForStart();
 
-        schedule(autoRoutine())
+        schedule(autoRoutine());
     }
 }

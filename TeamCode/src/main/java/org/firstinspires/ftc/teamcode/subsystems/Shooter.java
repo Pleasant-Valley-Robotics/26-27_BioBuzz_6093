@@ -14,10 +14,10 @@ public class Shooter {
     private final CachedMotor motor;
     private int targetVelocity = 0;
 
-    public static double kP = 90.0 / 32767;
-    public static double kI = 0.0 / 32767;
-    public static double kD = 0.0 / 32767;
-    public static double kV = 12.5/ 32767; // This is feedforward, it's 1.0/maxTPS
+    public static double kP = 0.05;
+    public static double kI = 0;
+    public static double kD = 0;
+    public static double kV = 0.03; // This is feedforward, it's 1.0/maxTPS
     private Controller shooterController;
 
 
@@ -26,7 +26,7 @@ public class Shooter {
 
         motor.setZeroPowerBehavior(DcMotor.ZeroPowerBehavior.BRAKE);
 
-        motor.setDirection(DcMotorSimple.Direction.FORWARD);
+        motor.setDirection(DcMotorSimple.Direction.REVERSE);
         updatePIDFController();
     }
 
@@ -62,7 +62,7 @@ public class Shooter {
     }
 
     public boolean atSpeed() {
-        return Math.abs(getTPS() - targetVelocity) < 20;
+        return targetVelocity != 0 && Math.abs(getTPS() - targetVelocity) < 20;
     }
 
     public void stop() {

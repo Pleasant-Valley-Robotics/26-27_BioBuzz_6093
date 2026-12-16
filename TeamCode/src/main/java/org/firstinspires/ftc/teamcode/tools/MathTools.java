@@ -16,7 +16,7 @@ public class MathTools {
     );
 
     static {
-        // Populate shooter map here
+        SHOOTER_MAP.put(0.0, new ShooterParams(0, 0));
     }
 
     public static Pose findSOTFTarget(Follower follower, double latency) {
@@ -46,6 +46,9 @@ public class MathTools {
         return (0);
     }
 
+    public static double interpolateNeededTPS(double distance) {
+        return SHOOTER_MAP.get(distance).TPS;
+    }
     public static class ShooterParams {
         public double TPS;
         public double ToF;

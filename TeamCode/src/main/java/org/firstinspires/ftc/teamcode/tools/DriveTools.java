@@ -1,15 +1,10 @@
 package org.firstinspires.ftc.teamcode.tools;
 
-import com.bylazar.configurables.annotations.Configurable;
 import com.pedropathing.follower.Follower;
-import com.pedropathing.follower.ManualDrive;
 import com.pedropathing.math.Pose;
-import com.qualcomm.robotcore.hardware.IMU;
 
 import org.firstinspires.ftc.robotcore.external.navigation.AngleUnit;
-import org.firstinspires.ftc.teamcode.subsystems.Vision;
 
-@Configurable
 public class DriveTools {
     // Mostly tools for auto locking
     public static final Pose autolockingTargetB = new Pose(57.889, 53.442);
