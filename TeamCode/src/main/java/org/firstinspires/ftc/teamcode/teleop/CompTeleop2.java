@@ -1,7 +1,6 @@
 package org.firstinspires.ftc.teamcode.teleop;
 
-import com.bylazar.configurables.annotations.Configurable;
-import com.bylazar.telemetry.PanelsTelemetry;
+//import com.bylazar.configurables.annotations.Configurable;
 import com.pedropathing.follower.Follower;
 import com.pedropathing.follower.ManualDrive;
 import com.pedropathing.math.Pose;
@@ -21,11 +20,9 @@ import org.firstinspires.ftc.teamcode.utils.HzCounter;
 
 import java.util.List;
 
-@Configurable
+//@Configurable
 @TeleOp(name="Comp Teleop v2 (with telemetry)")
 public class CompTeleop2 extends OpMode {
-    PanelsTelemetry pt = new PanelsTelemetry();
-
     private ElapsedTime voltageTimer;
     private VoltageSensor voltageSensor;
     private List<LynxModule> allHubs;
