@@ -25,6 +25,7 @@ import com.qualcomm.robotcore.eventloop.opmode.LinearOpMode;
 import org.firstinspires.ftc.teamcode.pedro.Constants;
 import org.firstinspires.ftc.teamcode.subsystems.Intake;
 import org.firstinspires.ftc.teamcode.subsystems.Shooter;
+import org.firstinspires.ftc.teamcode.subsystems.ShooterAuto;
 import org.firstinspires.ftc.teamcode.subsystems.Vision;
 import org.firstinspires.ftc.teamcode.tools.AutoTools;
 import org.firstinspires.ftc.teamcode.tools.DriveTools;
@@ -40,7 +41,7 @@ public class Shoot16 extends LinearOpMode {
 
     private Follower follower;
     private Intake intake;
-    private Shooter shooter;
+    private ShooterAuto shooter;
     private Vision vision;
     private Pose currentTarget;
     // Start is determined by autoSettings
@@ -168,7 +169,6 @@ public class Shoot16 extends LinearOpMode {
                 lazy(this::goPark)
             ),
             parallel(
-                Groups.loop(shooter.updateLightC(!repositioning, false)), // Constantly update light unless blinking logic is happening
                 // Dynamically update servo position
                 Groups.loop(lazy(() -> instant(() -> vision.autoFindServoPosition(MathTools.calculateDistance(follower.pose(), DriveTools.chooseTarget(follower))))))
             )
@@ -184,7 +184,7 @@ public class Shoot16 extends LinearOpMode {
 
         vision = new Vision(hardwareMap);
         intake = new Intake(hardwareMap);
-        shooter = new Shooter(hardwareMap);
+        shooter = new ShooterAuto(hardwareMap);
 
         if (Storage.parkClose) {
             park =  closePark;
@@ -259,7 +259,6 @@ public class Shoot16 extends LinearOpMode {
             conditional(
                 () -> repositioning,
                 parallel(
-                        blink(), // Flash the LED to tell humans we are moving
                         sequential(
                             instant(this::swapTarget),// Swap target, then drive to it
                             lazy(() -> follow(follower, AutoTools.buildPathLinearLine(follower.pose(), transitionPose))),
@@ -316,17 +315,6 @@ public class Shoot16 extends LinearOpMode {
                         4
                 ),
                 intake.setPowerC(0)
-        );
-    }
-
-    private Command blink() { // Flash the LED
-        return Groups.repeat(
-                sequential(
-                        shooter.setLightC(.3),
-                        waitMs(200),
-                        shooter.setLightC(0),
-                        waitMs(200)
-                ), 3
         );
     }
 
