@@ -17,6 +17,8 @@ import static com.pedropathing.ivy.commands.Commands.lazy;
 import static com.pedropathing.ivy.commands.Commands.waitMs;
 import static com.pedropathing.ivy.groups.Groups.deadline;
 import static com.pedropathing.ivy.groups.Groups.loop;
+import static com.pedropathing.ivy.groups.Groups.parallel;
+import static com.pedropathing.ivy.groups.Groups.race;
 import static com.pedropathing.ivy.groups.Groups.repeat;
 import static com.pedropathing.ivy.groups.Groups.sequential;
 
@@ -98,7 +100,7 @@ public class Shooter {
         if (active) {
             if (lastVelocity < 0) {
                 light.setPosition(.7); // This is like purple for backwards
-            } else if (Math.abs(getVelocity() - lastVelocity) < 20) { // If our velocity is within 50 tps of our target
+            } else if (atSpeed()) { // If our velocity is within 50 tps of our target
                 if (swapColor) {
                     light.setPosition(.3); // RED
                 } else {
@@ -143,16 +145,15 @@ public class Shooter {
     // This function return a sequential command, which is basically a collection of other commands run one after another
 
     public Command shootAllC(int velocity, double voltage, int msToRun) {
-        return sequential(
-                deadline(
-                    waitMs(100),
-                    loop(
-                        lazy(() ->setVelocityC(velocity, voltage))
-                    )
+        return race(
+                loop(
+                    lazy(() ->setVelocityC(velocity, voltage))
                 ),
-                windmillSetPowerC(.3),
-                waitMs(msToRun),
-                stopC()
+                sequential(
+                    windmillSetPowerC(.3),
+                    waitMs(msToRun),
+                    stopC()
+                )
         );
     }
 
