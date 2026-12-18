@@ -2,20 +2,32 @@ package org.firstinspires.ftc.teamcode.tools;
 
 import com.pedropathing.math.Pose;
 
+import org.firstinspires.ftc.teamcode.util.InterpolatingTreeMap;
+import org.firstinspires.ftc.teamcode.util.InverseInterpolator;
+
 import java.util.Arrays;
 import java.util.TreeSet;
 
 public class MathTools {
     // Tools for calculating distance and our needed shooting velocities
-    private static final double LAUNCH_ANGLE = Math.toRadians(65.0); // IN RADIANS
-    private static final double GOAL_HEIGHT = 59.55; // INCHES
-    private static final double LAUNCH_HEIGHT = 7.0; // INCHES
-    private static final double GRAVITY = 386.0886; // LITTLE G IN INCHES PER SECOND^2
 
-    public static double calculateNeededVelocity(double distance) {
-        return (distance / Math.cos(LAUNCH_ANGLE))
-                * Math.sqrt(GRAVITY /
-                (2 * (distance * Math.tan(LAUNCH_ANGLE) - (GOAL_HEIGHT - LAUNCH_HEIGHT))));
+    private static final InterpolatingTreeMap<Double, ShooterParams> SHOOTER_MAP = new InterpolatingTreeMap<>(
+            InverseInterpolator.forDouble(),
+            ShooterParams::interpolate
+    );
+
+    static {
+        SHOOTER_MAP.put(38.23, new ShooterParams(1270, 0));
+        SHOOTER_MAP.put(44.8369, new ShooterParams(1280, 0));
+        SHOOTER_MAP.put(48.5789, new ShooterParams(1310, 0));
+        SHOOTER_MAP.put(52.808, new ShooterParams(1340, 0));
+        SHOOTER_MAP.put(60.9319, new ShooterParams(1360, 0));
+        SHOOTER_MAP.put(68.50, new ShooterParams(1400, 0));
+        SHOOTER_MAP.put(78.168, new ShooterParams(1480, 0));
+    }
+
+    public static double getInterpolatedTPS(double distance) {
+        return SHOOTER_MAP.get(distance).TPS;
     }
 
     public static double calculateDistance(Pose p1, Pose p2) {
@@ -30,16 +42,6 @@ public class MathTools {
                     (1.52604) * Math.pow(distance, 2) +
                     (-82.21307) * distance + 2685.0636
         );
-    }
-    public static InterpLUT populateInterpLUT() {
-        InterpLUT interpTable = new InterpLUT(
-            new TreeSet<>(
-                Arrays.asList(
-                    // our points would go here
-                )
-            )
-        );
-        return interpTable;
     }
 
     public static class InterpLUT {
@@ -78,6 +80,22 @@ public class MathTools {
             public int compareTo(Point other) {
                 return Double.compare(this.value, other.value);
             }
+        }
+    }
+
+    public static class ShooterParams {
+        public double TPS;
+        public double ToF;
+
+        public ShooterParams(double TPS, double ToF) {
+            this.TPS = TPS;
+            this.ToF = ToF;
+        }
+
+        public ShooterParams interpolate(ShooterParams endValue, double t) {
+            double interpTPS = this.TPS + (endValue.TPS - this.TPS) * t;
+            double interpToF = this.ToF + (endValue.ToF - this.ToF) * t;
+            return new ShooterParams(interpTPS, interpToF);
         }
     }
 }

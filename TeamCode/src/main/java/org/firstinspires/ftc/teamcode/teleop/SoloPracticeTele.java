@@ -167,7 +167,6 @@ public class SoloPracticeTele extends OpMode {
         telemetry.addData("Distance to goal",distance);
         telemetry.addData("Auto locking target ", DriveTools.autoLockingTarget);
         telemetry.addData("Angle for auto locking", Math.toDegrees(DriveTools.findAutoLockingAngle(follower)));
-        telemetry.addData("Needed velocity", MathTools.calculateNeededVelocity(distance));
         telemetry.update();
 
         // In order to have Panels graph your data, you have to use the format below

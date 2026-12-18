@@ -90,7 +90,7 @@ public class CompTeleop extends OpMode {
         double distance =  MathTools.calculateDistance(follower.pose(), DriveTools.chooseTarget(follower));
         // Shoot speed uses distance to find the needed TPS to shoot at the goal
         //      Unfortunately this still isn't the most accurate because our windmill causes uncertainty in the way our pollen enters the shooter
-        int shootSpeed = (int)Math.round(MathTools.calculateNeededTPS(distance));
+        int shootSpeed = (int)Math.round(MathTools.getInterpolatedTPS(distance));
 
         // This is pretty self explanatory, right trigger moves forward, left back
         if (gamepad2.right_trigger_pressed || gamepad2.left_trigger_pressed) {

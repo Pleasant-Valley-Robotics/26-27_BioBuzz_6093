@@ -1,5 +1,6 @@
 package org.firstinspires.ftc.teamcode.teleop;
 
+//import com.bylazar.configurables.annotations.Configurable;
 import com.pedropathing.drivetrain.Drivetrain;
 import com.pedropathing.follower.Follower;
 import com.pedropathing.follower.ManualDrive;
@@ -26,9 +27,11 @@ import org.firstinspires.ftc.teamcode.subsystems.Vision;
 import org.firstinspires.ftc.teamcode.tools.DriveTools;
 import org.firstinspires.ftc.teamcode.tools.MathTools;
 import org.firstinspires.ftc.teamcode.tools.Storage;
+import org.firstinspires.ftc.teamcode.util.HzCounter;
 
 // If you want Configurable to work correctly, you need to comment out slothLoad and autoTune.
 // That's line 47 in the teamcode build.gradle file and line 19 in build.dependencies.gradle
+//@Configurable
 @TeleOp(name="Telemetry comp tele")
 public class CompTeleopWithTelemetry extends OpMode {
 
@@ -37,6 +40,7 @@ public class CompTeleopWithTelemetry extends OpMode {
     private Shooter shooter;
     private Intake intake;
     private Vision vision;
+    private HzCounter hzCounter;
 
     // Panels Telemetry and Panels Field are both parts of the panels package. They use .INSTANCE because they were originally written in Kotlin
     //private final PanelsTelemetry panelsTelemetry = PanelsTelemetry.INSTANCE;
@@ -69,6 +73,7 @@ public class CompTeleopWithTelemetry extends OpMode {
         shooter = new Shooter(hardwareMap);
         intake = new Intake(hardwareMap);
         vision = new Vision(hardwareMap);
+        hzCounter = new HzCounter();
 
         voltageSensor = hardwareMap.get(VoltageSensor.class, "Control Hub");
     }
@@ -90,6 +95,7 @@ public class CompTeleopWithTelemetry extends OpMode {
 
         // Save distance to a variable so we don't have to call calculateDistance multiple times
         double distance =  MathTools.calculateDistance(follower.pose(), DriveTools.chooseTarget(follower));
+        shootSpeed = (int)Math.round(MathTools.getInterpolatedTPS(distance));
         // Shoot speed uses distance to find the needed TPS to shoot at the goal
         //      Unfortunately this still isn't the most accurate because our windmill causes uncertainty in the way our pollen enters the shooter
 
@@ -158,6 +164,11 @@ public class CompTeleopWithTelemetry extends OpMode {
         // TODO: Disable telemetry for matches, and panels altogether
 
         // We have a bunch of telemetry, not all of it is useful, but in general its better to have too much information than not enough
+        hzCounter.update();
+
+        telemetry.addData("Hz max", hzCounter.max());
+        telemetry.addData("Hz min", hzCounter.min());
+        telemetry.addData("Hz mean", hzCounter.mean());
         telemetry.addData("Runtime", runtime);
         telemetry.addData("Target TPS", shootSpeed);
         telemetry.addData("shooterMotor TPS", shooter.getVelocity());
@@ -172,7 +183,6 @@ public class CompTeleopWithTelemetry extends OpMode {
         telemetry.addData("Distance to goal",distance);
         telemetry.addData("Auto locking target ", DriveTools.autoLockingTarget);
         telemetry.addData("Angle for auto locking", Math.toDegrees(DriveTools.findAutoLockingAngle(follower)));
-        telemetry.addData("Needed velocity", MathTools.calculateNeededVelocity(distance));
         telemetry.addData("Voltage", batteryVoltage);
         telemetry.update();
 
