@@ -14,10 +14,10 @@ public class Shooter {
     private final CachedMotor motor;
     private int targetVelocity = 0;
 
-    public static double kP = 90.0 / 32767;
-    public static double kI = 0.0 / 32767;
-    public static double kD = 0.0 / 32767;
-    public static double kV = 12.5/ 32767; // This is feedforward, it's 1.0/maxTPS
+    public static double kP = 0.01;
+    public static double kI = 0;
+    public static double kD = 0;
+    public static double kV = 0.00069; // This is feedforward, it's 1.0/maxTPS
     private Controller shooterController;
 
 
@@ -49,7 +49,7 @@ public class Shooter {
         double error = velocity - currentVelocity;
 
         double rawPower = shooterController.calculate(velocity, error);
-        double compensatedPower = rawPower * (13.0 / currentVelocity);
+        double compensatedPower = rawPower * (13.0 / voltage);
 
         compensatedPower = Range.clip(compensatedPower, -1.0, 1.0);
         motor.setPower(compensatedPower);
@@ -66,6 +66,6 @@ public class Shooter {
     }
 
     public void stop() {
-        setVelocity(0, 0);
+        motor.setPower(0);
     }
 }

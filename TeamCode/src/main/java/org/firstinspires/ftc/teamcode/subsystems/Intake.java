@@ -2,7 +2,7 @@ package org.firstinspires.ftc.teamcode.subsystems;
 
 import static com.pedropathing.ivy.commands.Commands.instant;
 
-import com.bylazar.configurables.annotations.Configurable;
+//import com.bylazar.configurables.annotations.Configurable;
 import com.pedropathing.ivy.Command;
 import com.pedropathing.revhub.drivetrains.CachedMotor;
 import com.qualcomm.robotcore.hardware.CRServo;
@@ -15,7 +15,7 @@ import com.qualcomm.robotcore.hardware.Servo;
 
 import org.firstinspires.ftc.teamcode.utils.CachedServo;
 
-@Configurable
+//@Configurable
 public class Intake {
     private final CachedMotor intakeMotor;
     private final CachedServo intakeServo;
@@ -23,7 +23,8 @@ public class Intake {
 
     // TUNABLE VARIABLES
     private final double DOWN_POSE = 0.3;
-    private final double UP_POSE = 0.6;
+    private final double
+            UP_POSE = 0.6;
 
     public Intake(HardwareMap h) {
         intakeMotor = new CachedMotor(h.get(DcMotorEx.class, "intakeMotor"), 0.035);

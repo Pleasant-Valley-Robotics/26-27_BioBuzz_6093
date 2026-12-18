@@ -30,7 +30,7 @@ public class InProgressTeleop extends OpMode {
 
     private Follower follower;
     private Intake intake;
-    private Transfer transfer;
+    //private Transfer transfer;
 
     private double voltage = 13.0;
     private boolean transferForward = false;
@@ -45,7 +45,7 @@ public class InProgressTeleop extends OpMode {
 
         follower = Constants.create(hardwareMap);
         intake = new Intake(hardwareMap);
-        transfer = new Transfer(hardwareMap);
+        //transfer = new Transfer(hardwareMap);
 
         // Enable manual bulk caching
         for (LynxModule hub : allHubs) {
@@ -105,11 +105,10 @@ public class InProgressTeleop extends OpMode {
         else {intake.flowerIntakeUp();}
 
         // TRANSFER CODE HERE
-        if (transferForward) {transfer.setPower(1.0);}
-        else {transfer.setPower(-1.0);}
 
-        if (transferOpen) {transfer.openTransfer();}
-        else {transfer.closeTransfer();}
+
+        //if (transferOpen) {transfer.openTransfer();}
+        //else {transfer.closeTransfer();}
 
 
         // TELEMETRY
@@ -118,7 +117,6 @@ public class InProgressTeleop extends OpMode {
         telemetry.addLine();
         telemetry.addData("Drive Controls (Forward, Strafe, Rotate)", new Pose(forward, strafe, rotate));
         telemetry.addData("Intake Power", intakePower);
-        telemetry.addData("Transfer Power", transfer.getPower());
         telemetry.addLine();
 
         telemetry.update();

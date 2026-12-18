@@ -1,6 +1,6 @@
 package org.firstinspires.ftc.teamcode.subsystems;
 
-import com.bylazar.configurables.annotations.Configurable;
+//import com.bylazar.configurables.annotations.Configurable;
 import com.qualcomm.robotcore.hardware.AnalogInput;
 import com.qualcomm.robotcore.hardware.CRServo;
 import com.qualcomm.robotcore.hardware.DcMotor;
@@ -14,7 +14,7 @@ import org.firstinspires.ftc.robotcore.external.navigation.AngleUnit;
 import org.firstinspires.ftc.teamcode.tools.Storage;
 import org.firstinspires.ftc.teamcode.utils.CachedCRServo;
 
-@Configurable
+//@Configurable
 public class Turret {
 
     private final CachedCRServo servo1;
@@ -59,21 +59,39 @@ public class Turret {
 
 
         servo1.setDirection(DcMotorSimple.Direction.FORWARD);
-        servo2.setDirection(DcMotorSimple.Direction.REVERSE);
+        servo2.setDirection(DcMotorSimple.Direction.FORWARD);
 
+        /*
         if (useStoredHeading && !Double.isNaN(Storage.turretStartHeading)) {
             startHeading = Storage.turretStartHeading;
         } else {
             startHeading = findZero();
         }
+
+         */
     }
 
+
+    public void setServoPower(double power) {
+        servo1.setPower(power);
+        servo2.setPower(power);
+    }
+    public boolean correctPositionForAuto(boolean override) {
+        if (override) {
+            return true;
+        }
+
+        if (!lazerBreak.getState()) {
+            throw new RuntimeException("You aren't lined up with the magnet, either fix it or override it by holding a on gamepad1");
+        }
+        return false;
+    }
 
 
     public double findZero() { // Spin right until we find our magnet, then save that position as our start
         double turnSpeed = 0.1;
 
-        if (lazerBreak.getState()) {
+        if (limitSwitch.getState()) {
             setServoPowers(0);
             return getAnalogPosition();
         }
@@ -105,8 +123,7 @@ public class Turret {
             return turnPower;
         }
 
-        servo1.setPower(0);
-        servo2.setPower(0);
+        setServoPowers(0);
         return 0.0;
     }
 
@@ -118,13 +135,18 @@ public class Turret {
     }
 
     public double getQuadPosition() {
+        return encoderQ.getCurrentPosition();
 
-        return startHeading + (encoderQ.getCurrentPosition() / TICKS_PER_REV) * 360 * ENCODER_GEAR_RATIO;
+        //return startHeading + (encoderQ.getCurrentPosition() / TICKS_PER_REV) * 360 * ENCODER_GEAR_RATIO;
     }
 
     public double getAnalogPosition() {
+        /*
         double degrees = (encoderA.getVoltage() / 3.2) * 360;
         return ((degrees - ZERO_OFFSET) % 360 + 360) % 360 * ENCODER_GEAR_RATIO;
+
+         */
+        return encoderA.getVoltage();
     }
 
     public void saveToStorage() {
@@ -133,7 +155,7 @@ public class Turret {
 
     public void setServoPowers(double power) {
         servo1.setPower(power);
-        servo2.setPower(power);
+//        servo2.setPower(power);
     }
 
     public void stop() {

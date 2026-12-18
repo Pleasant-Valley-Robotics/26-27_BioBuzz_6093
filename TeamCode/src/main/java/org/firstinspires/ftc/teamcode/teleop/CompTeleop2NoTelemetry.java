@@ -121,9 +121,6 @@ public class CompTeleop2NoTelemetry extends OpMode {
         else {intake.flowerIntakeUp();}
 
         // TRANSFER CODE HERE
-        if (transferForward) {transfer.setPower(1.0);}
-        else {transfer.setPower(-1.0);}
-
         if (transferOpen) {transfer.openTransfer();}
         else {transfer.closeTransfer();}
 
