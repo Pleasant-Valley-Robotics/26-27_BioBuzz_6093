@@ -1,5 +1,7 @@
 package org.firstinspires.ftc.teamcode.teleop;
 
+import com.acmerobotics.dashboard.FtcDashboard;
+import com.acmerobotics.dashboard.config.Config;
 import com.bylazar.configurables.annotations.Configurable;
 import com.pedropathing.follower.Follower;
 import com.pedropathing.follower.ManualDrive;
@@ -30,10 +32,10 @@ import java.util.List;
 import java.util.PriorityQueue;
 import java.util.TreeMap;
 
-@Configurable
+@Config
 @TeleOp(name="Comp Teleop v2 (with telemetry)")
 public class CompTeleop2 extends OpMode {
-
+    private FtcDashboard dashboard = FtcDashboard.getInstance();
 
     private ElapsedTime voltageTimer;
     private VoltageSensor voltageSensor;
@@ -86,6 +88,8 @@ public class CompTeleop2 extends OpMode {
     }
 
     public void loop() {
+        telemetry = dashboard.getTelemetry();
+
         for (LynxModule hub : allHubs) {
             hub.clearBulkCache();
         }
