@@ -46,16 +46,16 @@ public class Shoot16 extends LinearOpMode {
     private Pose currentTarget;
     // Start is determined by autoSettings
     private final Pose start = (Storage.close) ?  new Pose(62.077, 7.989, Math.toRadians(270)): new Pose(64.960, 130.321, Math.toRadians(90)); // UPDATE THIS
-    private final Pose shootFar = new Pose(61, 125.529, Math.toRadians(90 - .01));
-    private final Pose shootClose = new Pose(61, 12.276, Math.toRadians(270));
+    private final Pose shootFar = new Pose(60, 125.529, Math.toRadians(90 - .01));
+    private final Pose shootClose = new Pose(60, 12.276, Math.toRadians(270));
     private final Pose transitionPose = new Pose(64, 68.948, Math.toRadians(0));
     private final Pose safeZoneClose1 = new Pose(61.6, 34.96, Math.toRadians(90));
     private final Pose safeZoneClose2 = new Pose(31.1, 34.96, Math.toRadians(90));
     private final Pose safeZoneFar = new Pose(63.5, 102.18, Math.toRadians(90));
     private final Pose cornerFar = new Pose(36.359, 110.289, Math.toRadians(90));
     private final Pose cornerClose = new Pose(34.334, 29.3689, Math.toRadians(270));
-    private final Pose preFlower = new Pose(39.8, 125.95, Math.toRadians(90));
-    private final Pose flower = new Pose(42.9, 129.154, Math.toRadians(90));
+    private final Pose preFlower = new Pose(36.8, 125.95, Math.toRadians(90));
+    private final Pose flower = new Pose(41.99, 130.0, Math.toRadians(90));
     private final Pose gardenStart = new Pose(22.724, 11.704, Math.toRadians(230));
     private final Pose gardenEnd = new Pose(10.917, 6.642, Math.toRadians(180));
     private final Pose closePark = new Pose(16.59, 88.1, Math.toRadians(0));
@@ -89,7 +89,7 @@ public class Shoot16 extends LinearOpMode {
                         sequential(
                             race(
                                 lazy(() -> Groups.loop(
-                                    lazy(() -> shooter.setVelocityC(1255, 12.0))
+                                    lazy(() -> shooter.setVelocityC(1250, 13.0))
                                 )),
                                 sequential(
                                     conditional(
@@ -128,9 +128,12 @@ public class Shoot16 extends LinearOpMode {
                             ),
                             intake.setPowerC(0),
                             setHasBalls(true),
-                            race(
+                            lazy(() -> follow(follower, AutoTools.buildPathLinearLine(follower.pose(), currentTarget))),
+                            instant(this::swapTarget),
+                            lazy(() -> follow(follower, AutoTools.buildPathLinearLine(follower.pose(), transitionPose))),
+                                race(
                                 Groups.loop(
-                                    lazy(() -> shooter.setVelocityC(1255, 12.0))
+                                    lazy(() -> shooter.setVelocityC(1250, 13.0))
                                 ),
                                 sequential(
                                     lazy(() -> follow(follower, AutoTools.buildPathLinearLine(follower.pose(), currentTarget))),
@@ -148,7 +151,7 @@ public class Shoot16 extends LinearOpMode {
                             lazy(() ->follow(follower, AutoTools.buildPathLinearLine(follower.pose(), shootFar))),
                             intake.setPowerC(-1.0), // Reverse intake to get flower
                             lazy(() -> follow(follower, AutoTools.buildPathLinearLine(follower.pose(), preFlower))),
-                            lazy(() -> follow(follower, AutoTools.buildPathLinearLine(follower.pose(), flower).with(Constants.foresightConfig.maxPathSpeed.at(0.3)))),
+                            lazy(() -> follow(follower, AutoTools.buildPathLinearLine(follower.pose(), flower).with(Constants.foresightConfig.maxPathSpeed.at(0.6)))),
                             waitMs(400),
                             intake.setPowerC(1.0),
 
@@ -234,7 +237,8 @@ public class Shoot16 extends LinearOpMode {
 
     private boolean hiveUp() {
         // If our error is anything other than non-existent, our hive should be up
-        return !(vision.findErrorForAutoLocking(Storage.color, (follower.pose().y() > 70.75)) == -999999);
+        return true;
+        //!(vision.findErrorForAutoLocking(Storage.color, (follower.pose().y() > 70.75)) == -999999);
     }
 
     private Command findSafety() {
@@ -288,7 +292,7 @@ public class Shoot16 extends LinearOpMode {
                     ),
 
                 sequential(
-                    lazy(() -> shooter.shootAllC(1255, 12.0, 4150)),
+                    lazy(() -> shooter.shootAllC(1250, 13.0, 4150)),
                     shooter.stopC(),
                     intake.stopC(),
                     setHasBalls(false)

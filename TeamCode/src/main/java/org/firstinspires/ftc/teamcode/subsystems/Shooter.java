@@ -150,7 +150,7 @@ public class Shooter {
                     lazy(() ->setVelocityC(velocity, voltage))
                 ),
                 sequential(
-                    windmillSetPowerC(.3),
+                    windmillSetPowerC(.4),
                     waitMs(msToRun),
                     stopC()
                 )
