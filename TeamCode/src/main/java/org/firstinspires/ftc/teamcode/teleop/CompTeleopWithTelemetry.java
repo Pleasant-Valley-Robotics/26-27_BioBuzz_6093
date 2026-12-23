@@ -1,9 +1,6 @@
 package org.firstinspires.ftc.teamcode.teleop;
 
 //import com.bylazar.configurables.annotations.Configurable;
-import com.acmerobotics.dashboard.FtcDashboard;
-import com.acmerobotics.dashboard.config.Config;
-import com.acmerobotics.dashboard.telemetry.TelemetryPacket;
 import com.pedropathing.drivetrain.Drivetrain;
 import com.pedropathing.follower.Follower;
 import com.pedropathing.follower.ManualDrive;
@@ -34,11 +31,11 @@ import org.firstinspires.ftc.teamcode.util.HzCounter;
 
 // If you want Configurable to work correctly, you need to comment out slothLoad and autoTune.
 // That's line 47 in the teamcode build.gradle file and line 19 in build.dependencies.gradle
-@Config
+//@Configurable
 @TeleOp(name="Telemetry comp tele")
 public class CompTeleopWithTelemetry extends OpMode {
+
     // Define our different subsystems - This has to be done here, otherwise they wouldn't be accessible in multiple functions at once
-    private FtcDashboard dashboard = FtcDashboard.getInstance();
     private Follower follower;
     private Shooter shooter;
     private Intake intake;
@@ -68,6 +65,7 @@ public class CompTeleopWithTelemetry extends OpMode {
 
     public void init() {
         // Code here runs once when you press init
+
         // Set runtime to 0
         runtime.reset();
         // Define our subsystems by passing in the hardware map
@@ -81,8 +79,6 @@ public class CompTeleopWithTelemetry extends OpMode {
     }
 
     public void loop() {
-        telemetry = dashboard.getTelemetry(); // Automatically graphs all telemetry
-
         follower.update();
         shooter.updatePIDFController();
         // Code here runs as fast as possible until you press stop on the control hub
@@ -191,6 +187,15 @@ public class CompTeleopWithTelemetry extends OpMode {
         telemetry.update();
 
 
+        // In order to have Panels graph your data, you have to use the format below
+        /*
+        panelsTelemetry.getFtcTelemetry().addData("Target TPS", shootSpeed);
+        panelsTelemetry.getFtcTelemetry().addData("Current TPS", shooter.getVelocity());
+        panelsTelemetry.getFtcTelemetry().addData("shooterMotor RPM", (shooter.getVelocity()/26)*60);
+        panelsTelemetry.getFtcTelemetry().addData("Distance to goal",distance);
+        panelsTelemetry.getFtcTelemetry().addData("Needed velocity", MathTools.calculateNeededVelocity(distance));
+        panelsTelemetry.getFtcTelemetry().update();
 
+         */
     }
 }
