@@ -15,8 +15,8 @@ public class Transfer {
 
     // TUNABLE VARIABLES HERE!
 
-    public static final double OPEN_SERVO_POSE = 0.0;
-    public static final double CLOSE_SERVO_POSE = 0.5;
+    public static final double OPEN_SERVO_POSE = 0.08;
+    public static final double CLOSE_SERVO_POSE = 0.11;
 
 
     public Transfer(HardwareMap h) {

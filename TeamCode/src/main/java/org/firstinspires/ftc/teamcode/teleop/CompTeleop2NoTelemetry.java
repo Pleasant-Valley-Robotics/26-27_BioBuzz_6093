@@ -1,5 +1,6 @@
 package org.firstinspires.ftc.teamcode.teleop;
 
+import com.acmerobotics.dashboard.config.Config;
 import com.pedropathing.follower.Follower;
 import com.pedropathing.follower.ManualDrive;
 import com.pedropathing.math.Pose;
@@ -21,6 +22,7 @@ import org.firstinspires.ftc.teamcode.utils.HzCounter;
 
 import java.util.List;
 
+@Config
 @TeleOp(name="Comp Teleop v2 (no telemetry)")
 public class CompTeleop2NoTelemetry extends OpMode {
 
@@ -41,6 +43,7 @@ public class CompTeleop2NoTelemetry extends OpMode {
     private int shooterValue = 1;
     boolean rumbling = false;
     boolean rezeroing = false;
+    public static int launchSpeed = 500;
 
 
 
@@ -79,7 +82,7 @@ public class CompTeleop2NoTelemetry extends OpMode {
         Pose targetPose = DriveTools.chooseTarget(robotPose);
 
         double distance = MathTools.calculateDistance(follower.pose(), targetPose);
-        int launchSpeedTPS = (int) Math.round(MathTools.calculateNeededTPS(distance));
+        int launchSpeedTPS = (int) Math.round(MathTools.getInterpolatedTPS(distance));
         double turretTurnPower = 0;
 
 

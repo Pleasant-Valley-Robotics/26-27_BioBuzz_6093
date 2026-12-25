@@ -1,6 +1,6 @@
 package org.firstinspires.ftc.teamcode.subsystems;
 
-import com.bylazar.configurables.annotations.Configurable;
+import com.acmerobotics.dashboard.config.Config;
 import com.pedropathing.controllers.Controller;
 import com.pedropathing.revhub.drivetrains.CachedMotor;
 import com.qualcomm.robotcore.hardware.DcMotor;
@@ -9,15 +9,15 @@ import com.qualcomm.robotcore.hardware.DcMotorSimple;
 import com.qualcomm.robotcore.hardware.HardwareMap;
 import com.qualcomm.robotcore.util.Range;
 
-@Configurable
+@Config
 public class Shooter {
     private final CachedMotor motor;
     private int targetVelocity = 0;
 
-    public static double kP = 0.01;
+    public static double kP = 0.0025;
     public static double kI = 0;
     public static double kD = 0;
-    public static double kV = 0.00069; // This is feedforward, it's 1.0/maxTPS
+    public static double kV = 0.000376; // This is feedforward, it's 1.0/maxTPS
     private Controller shooterController;
 
 
@@ -26,7 +26,7 @@ public class Shooter {
 
         motor.setZeroPowerBehavior(DcMotor.ZeroPowerBehavior.BRAKE);
 
-        motor.setDirection(DcMotorSimple.Direction.FORWARD);
+        motor.setDirection(DcMotorSimple.Direction.REVERSE);
         updatePIDFController();
     }
 

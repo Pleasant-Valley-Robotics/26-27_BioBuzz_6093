@@ -19,6 +19,10 @@ public class MathTools {
         // Populate shooter map here
     }
 
+    public static double getInterpolatedTPS(double distance) {
+        return SHOOTER_MAP.get(distance).TPS;
+    }
+
     public static Pose findSOTFTarget(Follower follower, double latency) {
 
         Pose robotPose = follower.pose();

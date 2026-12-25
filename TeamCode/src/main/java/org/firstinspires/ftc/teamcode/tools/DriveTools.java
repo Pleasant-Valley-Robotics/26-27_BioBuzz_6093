@@ -5,6 +5,7 @@ import com.pedropathing.follower.Follower;
 import com.pedropathing.follower.ManualDrive;
 import com.pedropathing.math.Pose;
 import com.qualcomm.robotcore.hardware.IMU;
+import com.qualcomm.robotcore.util.Range;
 
 import org.firstinspires.ftc.robotcore.external.navigation.AngleUnit;
 import org.firstinspires.ftc.teamcode.subsystems.Vision;
@@ -12,8 +13,8 @@ import org.firstinspires.ftc.teamcode.subsystems.Vision;
 
 public class DriveTools {
     // Mostly tools for auto locking
-    public static final Pose autolockingTargetB = new Pose(57.889, 53.442);
-    public static final Pose autolockingTargetF = new Pose(57.59, 88.058);
+    public static final Pose autolockingTargetB = new Pose(56.889, 53.442);
+    public static final Pose autolockingTargetF = new Pose(56.889, 88.058);
     public static Pose autoLockingTarget = autolockingTargetB;
     public static double kPLimelight = .05;
     public static double kPOdometry = 1.0;
@@ -44,7 +45,16 @@ public class DriveTools {
         // Normalize radians within -2(pi), 2(pi)
         // This shouldn't really be necessary as we normalize again later, but it doesn't hurt anything
         rawTargetHeading = AngleUnit.normalizeRadians(rawTargetHeading);
-        return AngleUnit.normalizeRadians(Math.PI + rawTargetHeading);
+        return AngleUnit.normalizeRadians(rawTargetHeading);
+    }
+
+    public static double autoLockChassis(double currentHeading, double targetHeading) {
+        double error = targetHeading - currentHeading;
+
+        error = AngleUnit.normalizeRadians(error);
+        double turnPower = kPOdometry * error;
+
+        return Range.clip(turnPower, -1.0, 1.0);
     }
 
     // Unused as of now, but copied from last year

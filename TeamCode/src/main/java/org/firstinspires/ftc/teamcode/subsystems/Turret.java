@@ -155,7 +155,7 @@ public class Turret {
 
     public void setServoPowers(double power) {
         servo1.setPower(power);
-//        servo2.setPower(power);
+        servo2.setPower(power);
     }
 
     public void stop() {
