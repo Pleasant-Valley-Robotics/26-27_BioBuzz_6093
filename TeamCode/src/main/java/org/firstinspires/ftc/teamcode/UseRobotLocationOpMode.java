@@ -10,18 +10,27 @@ public class UseRobotLocationOpMode extends OpMode {
 
 
     @Override
-    public void loop() {
+    public void init() {
         robotLocationPractice.setAngle(0);
+        robotLocationPractice.setX(0);
     }
 
     @Override
-    public void init() {
-        if(gamepad1.a) {
+    public void loop() {
+        if (gamepad1.a) {
             robotLocationPractice.turnRobot(0.1);
         } else if (gamepad1.b) {
             robotLocationPractice.turnRobot(-0.1);
         }
 
+        if(gamepad1.dpad_left) {
+            robotLocationPractice.changeX(0.1);
+        } else if (gamepad1.dpad_right) {
+            robotLocationPractice.changeX(-0.1);
+        }
+
         telemetry.addData("Heading", robotLocationPractice.getHeading());
+        telemetry.addData("Angle", robotLocationPractice.getAngle());
+        telemetry.addData("X Value", robotLocationPractice.getX());
     }
 }

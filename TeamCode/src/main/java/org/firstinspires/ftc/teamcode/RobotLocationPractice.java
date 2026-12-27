@@ -3,6 +3,7 @@ package org.firstinspires.ftc.teamcode;
 public class RobotLocationPractice {
 
     double angle;
+    double x;
 
     // constructor method
     public RobotLocationPractice(double angle) {
@@ -28,5 +29,21 @@ public class RobotLocationPractice {
 
     public void setAngle(double angle) {
         this.angle = angle;
+    }
+
+    public double getAngle() {
+        return this.angle;
+    }
+
+    public void changeX(double changeAmount) {
+        x += changeAmount;
+    }
+
+    public void setX(double x) {
+        this.x = x;
+    }
+
+    public double getX() {
+        return this.x;
     }
 }
