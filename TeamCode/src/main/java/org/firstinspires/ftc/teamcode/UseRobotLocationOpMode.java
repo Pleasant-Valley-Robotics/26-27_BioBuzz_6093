@@ -1,8 +1,9 @@
 package org.firstinspires.ftc.teamcode;
 
+import com.qualcomm.robotcore.eventloop.opmode.Disabled;
 import com.qualcomm.robotcore.eventloop.opmode.OpMode;
 import com.qualcomm.robotcore.eventloop.opmode.TeleOp;
-
+@Disabled
 @TeleOp
 public class UseRobotLocationOpMode extends OpMode {
 
@@ -29,8 +30,15 @@ public class UseRobotLocationOpMode extends OpMode {
             robotLocationPractice.changeX(-0.1);
         }
 
+        if(gamepad1.dpad_up) {
+            robotLocationPractice.changeY(-0.1);
+        } else if (gamepad1.dpad_down) {
+            robotLocationPractice.changeY(0.1);
+        }
+
         telemetry.addData("Heading", robotLocationPractice.getHeading());
         telemetry.addData("Angle", robotLocationPractice.getAngle());
         telemetry.addData("X Value", robotLocationPractice.getX());
+        telemetry.addData("Y Value", robotLocationPractice.getY());
     }
 }
