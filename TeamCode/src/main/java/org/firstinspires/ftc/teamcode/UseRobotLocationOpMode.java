@@ -14,6 +14,7 @@ public class UseRobotLocationOpMode extends OpMode {
     public void init() {
         robotLocationPractice.setAngle(0);
         robotLocationPractice.setX(0);
+        robotLocationPractice.setY(0);
     }
 
     @Override

@@ -52,7 +52,7 @@ public class RobotLocationPractice {
         y += changeAmount;
     }
 
-    public void setY(double y) {
+    public void setY (double y) {
         this.y = y;
     }
 
