@@ -10,12 +10,21 @@ import com.qualcomm.robotcore.util.Range;
 import org.firstinspires.ftc.robotcore.external.navigation.AngleUnit;
 import org.firstinspires.ftc.teamcode.subsystems.Vision;
 
-
+@Config
 public class DriveTools {
     // Mostly tools for auto locking
-    public static final Pose autolockingTargetB = new Pose(56.889, 53.442);
-    public static final Pose autolockingTargetF = new Pose(56.889, 88.058);
-    public static Pose autoLockingTarget = autolockingTargetB;
+
+    // Corners (Left and right is according to the visualizer):
+    // Far Left: 77.61, 57.48
+    // Far Right:  90.42, 57.48
+    // Close Left: 77.61, 83.26
+    // Close Right: 90.42, 83.26
+
+    public static double autoLockingXLeft = 50.83;
+    public static double autoLockingXRight = 64.48;
+    public static double autoLockingYFar = 83.26;
+    public static double autoLockingYClose = 57.49;
+    public static Pose autoLockingTarget;
     public static double kPLimelight = .05;
     public static double kPOdometry = 1.0;
 
@@ -25,11 +34,17 @@ public class DriveTools {
 
     public static Pose chooseTarget (Pose p) {
         if (p.y() > 70.75) {
-            // If we are past the center point, set the autoLocking target to far
-            autoLockingTarget = autolockingTargetF;
+            if (p.x() > 57.5) {
+                autoLockingTarget = new Pose(autoLockingXLeft, autoLockingYFar);
+            } else {
+                autoLockingTarget = new Pose(autoLockingXRight, autoLockingYFar);
+            }
         } else {
-            // Otherwise set it to close
-            autoLockingTarget = autolockingTargetB;
+            if (p.x() > 57.5) {
+                autoLockingTarget = new Pose(autoLockingXLeft, autoLockingYClose);
+            } else {
+                autoLockingTarget = new Pose(autoLockingXRight, autoLockingYClose);
+            }
         }
         return autoLockingTarget; // Return the target for telemetry
     }

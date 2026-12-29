@@ -7,7 +7,7 @@ import java.util.PriorityQueue;
 public class HzCounter {
     private ElapsedTime timer;
     private double lastTime = -1;
-    private double max = 0;
+    private double max = Double.NEGATIVE_INFINITY;
     private double min = Double.POSITIVE_INFINITY;
     private double sum = 0;
     private double count = 0;
@@ -34,7 +34,7 @@ public class HzCounter {
         if (newTime >= 1000) {
             timer.reset();
             lastTime = 0;
-            max=0;
+            max=Double.NEGATIVE_INFINITY;
             min= Double.POSITIVE_INFINITY;
             sum=0;
             count=0;

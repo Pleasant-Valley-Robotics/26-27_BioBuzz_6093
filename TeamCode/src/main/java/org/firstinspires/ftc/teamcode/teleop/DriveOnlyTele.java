@@ -42,6 +42,13 @@ public class DriveOnlyTele extends OpMode {
         double turretPower = gamepad2.left_stick_x;
         turret.setServoPowers(turretPower);
 
+        if (gamepad2.aWasPressed()) {
+            transfer.openTransfer();
+        }
+        if (gamepad2.bWasPressed()) {
+            transfer.closeTransfer();
+        }
+
         telemetry.addData("Turret Power", turretPower);
         telemetry.addData("Turret analog", turret.getAnalogPosition());
         telemetry.addData("Turret encoder", turret.getQuadPosition());

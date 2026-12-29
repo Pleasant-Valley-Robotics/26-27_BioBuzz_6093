@@ -16,7 +16,8 @@ public class MathTools {
     );
 
     static {
-        // Populate shooter map here
+        // Populate shooter map here (TpS stays 0 for now)
+        // SHOOTER_MAP.put(distance, new ShooterParams(speed, 0));
     }
 
     public static double getInterpolatedTPS(double distance) {
@@ -30,12 +31,12 @@ public class MathTools {
         Pose goalPose = DriveTools.chooseTarget(robotPose);
         Pose futurePose = robotPose.plus(robotVelocity.toVector2D().toPose().times(latency));
 
-        // If we need to we can run a loop here until 34 that recalculates tof a couple of times
+        // If we need to we can run a loop here that recalculates tof a couple of times
         double initialDist = calculateDistance(futurePose, goalPose);
         double tof = SHOOTER_MAP.get(initialDist).ToF;
 
         Pose velocityOffset = robotVelocity.toVector2D().toPose().times(tof);
-
+        // end loop
         return goalPose.minus(velocityOffset);
     }
 

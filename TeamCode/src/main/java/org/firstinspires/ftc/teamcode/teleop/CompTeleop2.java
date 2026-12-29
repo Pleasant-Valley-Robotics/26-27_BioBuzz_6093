@@ -52,7 +52,7 @@ public class CompTeleop2 extends OpMode {
     boolean rumbling = false;
     boolean autoLocking = false;
     boolean rezeroing = false;
-    public static int shotSpeed = 1000;
+    public static int shotSpeed = 1300;
 
 
 
