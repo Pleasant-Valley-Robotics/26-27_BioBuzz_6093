@@ -24,7 +24,7 @@ public class Shooter {
     public Shooter(HardwareMap h) {
         motor = new CachedMotor(h.get(DcMotorEx.class, "shooterMotor"), 0.005);
 
-        motor.setZeroPowerBehavior(DcMotor.ZeroPowerBehavior.BRAKE);
+        motor.setZeroPowerBehavior(DcMotor.ZeroPowerBehavior.FLOAT);
 
         motor.setDirection(DcMotorSimple.Direction.REVERSE);
         updatePIDFController();
