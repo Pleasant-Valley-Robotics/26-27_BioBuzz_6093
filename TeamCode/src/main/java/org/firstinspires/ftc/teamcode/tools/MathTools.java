@@ -17,7 +17,18 @@ public class MathTools {
 
     static {
         // Populate shooter map here (TpS stays 0 for now)
-        // SHOOTER_MAP.put(distance, new ShooterParams(speed, 0));
+        /*
+        SHOOTER_MAP.put(70.64073552795614, new ShooterParams(1280, .72));
+        SHOOTER_MAP.put(83.97571122033175, new ShooterParams(1300, 0));
+        SHOOTER_MAP.put(91.5, new ShooterParams(1320, 0));
+        SHOOTER_MAP.put(, new ShooterParams(, ));
+        SHOOTER_MAP.put(, new ShooterParams(, ));
+        SHOOTER_MAP.put(, new ShooterParams(, ));
+        SHOOTER_MAP.put(, new ShooterParams(, ));
+        SHOOTER_MAP.put(, new ShooterParams(, ));
+
+         */
+
     }
 
     public static double getInterpolatedTPS(double distance) {

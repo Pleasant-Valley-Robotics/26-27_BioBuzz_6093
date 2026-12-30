@@ -69,19 +69,16 @@ public class Turret {
         }
 
          */
+
+        startHeading = getAnalogPosition();
     }
 
-
-    public void setServoPower(double power) {
-        servo1.setPower(power);
-        servo2.setPower(power);
-    }
     public boolean correctPositionForAuto(boolean override) {
         if (override) {
             return true;
         }
 
-        if (!lazerBreak.getState()) {
+        if (lazerBreak.getState()) {
             throw new RuntimeException("You aren't lined up with the magnet, either fix it or override it by holding a on gamepad1");
         }
         return false;
@@ -135,18 +132,12 @@ public class Turret {
     }
 
     public double getQuadPosition() {
-        return encoderQ.getCurrentPosition();
-
-        //return startHeading + (encoderQ.getCurrentPosition() / TICKS_PER_REV) * 360 * ENCODER_GEAR_RATIO;
+        return startHeading + (encoderQ.getCurrentPosition() / TICKS_PER_REV) * 360 * ENCODER_GEAR_RATIO;
     }
 
     public double getAnalogPosition() {
-        /*
         double degrees = (encoderA.getVoltage() / 3.2) * 360;
         return ((degrees - ZERO_OFFSET) % 360 + 360) % 360 * ENCODER_GEAR_RATIO;
-
-         */
-        return encoderA.getVoltage();
     }
 
     public void saveToStorage() {

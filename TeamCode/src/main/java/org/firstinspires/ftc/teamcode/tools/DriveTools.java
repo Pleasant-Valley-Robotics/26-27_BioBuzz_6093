@@ -15,18 +15,18 @@ public class DriveTools {
     // Mostly tools for auto locking
 
     // Corners (Left and right is according to the visualizer):
-    // Far Left: 77.61, 57.48
-    // Far Right:  90.42, 57.48
-    // Close Left: 77.61, 83.26
-    // Close Right: 90.42, 83.26
+    // Far Left: 39.47, 57.48
+    // Far Right:  52.02, 102.30
+    // Close Left: 48.47, 35.35
+    // Close Right: 66.02, 46
 
-    public static double autoLockingXLeft = 50.83;
-    public static double autoLockingXRight = 64.48;
-    public static double autoLockingYFar = 83.26;
-    public static double autoLockingYClose = 57.49;
+    public static double autoLockingXLeft = 63;
+    public static double autoLockingXRight = 51;
+    public static double autoLockingYFar = 85;
+    public static double autoLockingYClose = 58;
     public static Pose autoLockingTarget;
     public static double kPLimelight = .05;
-    public static double kPOdometry = 1.0;
+    public static double kPOdometry = 1.15;
 
     public static boolean isFar(Pose p) {
         return p.y() > 70.75;
@@ -34,16 +34,16 @@ public class DriveTools {
 
     public static Pose chooseTarget (Pose p) {
         if (p.y() > 70.75) {
-            if (p.x() > 57.5) {
-                autoLockingTarget = new Pose(autoLockingXLeft, autoLockingYFar);
-            } else {
+            if (p.x() > 57) {
                 autoLockingTarget = new Pose(autoLockingXRight, autoLockingYFar);
+            } else {
+                autoLockingTarget = new Pose(autoLockingXLeft, autoLockingYFar);
             }
         } else {
-            if (p.x() > 57.5) {
-                autoLockingTarget = new Pose(autoLockingXLeft, autoLockingYClose);
-            } else {
+            if (p.x() > 57) {
                 autoLockingTarget = new Pose(autoLockingXRight, autoLockingYClose);
+            } else {
+                autoLockingTarget = new Pose(autoLockingXLeft, autoLockingYClose);
             }
         }
         return autoLockingTarget; // Return the target for telemetry

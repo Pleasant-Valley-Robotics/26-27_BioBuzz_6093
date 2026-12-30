@@ -73,9 +73,6 @@ public class CompTeleop2 extends OpMode {
             hub.setBulkCachingMode(LynxModule.BulkCachingMode.MANUAL);
         }
         // This makes it so that sensors are saved once at the start of the loop instead of pulling in the middle of one
-
-
-        telemetry.setMsTransmissionInterval(100);
     }
 
     public void init_loop() {
@@ -88,7 +85,7 @@ public class CompTeleop2 extends OpMode {
     }
 
     public void loop() {
-        telemetry = dashboard.getTelemetry();
+        //telemetry = dashboard.getTelemetry();
         shooter.updatePIDFController();
 
         for (LynxModule hub : allHubs) {
@@ -124,8 +121,8 @@ public class CompTeleop2 extends OpMode {
         // BUTTON PRESSES HERE
         if (gamepad1.bWasPressed()) {follower.setPose(PoseLibrary.gardenCorner);}
         if (gamepad1.xWasPressed()) {autoLocking = !autoLocking;}
-        if (gamepad2.aWasPressed()) {shooterValue = -1;}
-        if (gamepad2.bWasPressed()) {shooterValue = 0;}
+        if (gamepad2.aWasPressed()) {shooterValue = 0;}
+        if (gamepad2.leftBumperWasPressed()) {shooterValue = -1;}
         if (gamepad2.yWasPressed()) {shooterValue = 1;}
 
 
@@ -179,7 +176,7 @@ public class CompTeleop2 extends OpMode {
         telemetry.addData("Min hz", hzCounter.min());
         telemetry.addData("Max hz", hzCounter.max());
         telemetry.addData("Mean hz", hzCounter.mean());
-        telemetry.addData("Current Position", follower.pose());
+        telemetry.addData("Current Position", robotPose);
         telemetry.addLine();
         telemetry.addData("Drive Controls (Forward, Strafe, Rotate)", new Pose(forward, strafe, rotate));
         telemetry.addData("Auto locking active?", autoLocking);

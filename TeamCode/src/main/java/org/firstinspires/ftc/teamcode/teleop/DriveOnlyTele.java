@@ -1,6 +1,8 @@
 package org.firstinspires.ftc.teamcode.teleop;
 
 import com.pedropathing.drivetrain.DrivePowers;
+import com.pedropathing.follower.Follower;
+import com.pedropathing.follower.ManualDrive;
 import com.pedropathing.revhub.drivetrains.Mecanum;
 import com.qualcomm.robotcore.eventloop.opmode.OpMode;
 import com.qualcomm.robotcore.eventloop.opmode.TeleOp;
@@ -14,7 +16,7 @@ import org.firstinspires.ftc.teamcode.subsystems.Turret;
 
 @TeleOp(name="Drive Only Teleop")
 public class DriveOnlyTele extends OpMode {
-    Mecanum drivetrain;
+    Follower follower;
     Turret turret;
     Transfer transfer;
     Intake intake;
@@ -24,7 +26,7 @@ public class DriveOnlyTele extends OpMode {
     boolean transferUp = false;
 
     public void init() {
-        drivetrain = new Mecanum(hardwareMap, Constants.mecanumConfig);
+        follower =Constants.create(hardwareMap);
         turret = new Turret(hardwareMap, false);
         transfer = new Transfer(hardwareMap);
         intake = new Intake(hardwareMap);
@@ -37,7 +39,7 @@ public class DriveOnlyTele extends OpMode {
 
         double intakePower = gamepad2.left_stick_y;
 
-        drivetrain.drive(new DrivePowers(forward, strafe, rotate), true);
+        ManualDrive.driveOrHold(follower, forward, strafe, rotate);
 
         double turretPower = gamepad2.left_stick_x;
         turret.setServoPowers(turretPower);

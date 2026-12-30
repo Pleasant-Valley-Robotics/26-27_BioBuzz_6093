@@ -1,6 +1,6 @@
 package org.firstinspires.ftc.teamcode.teleop;
 
-import com.acmerobotics.dashboard.config.Config;
+//import com.acmerobotics.dashboard.config.Config;
 import com.pedropathing.follower.Follower;
 import com.pedropathing.follower.ManualDrive;
 import com.pedropathing.math.Pose;
@@ -22,7 +22,7 @@ import org.firstinspires.ftc.teamcode.utils.HzCounter;
 
 import java.util.List;
 
-@Config
+//@Config
 @TeleOp(name="Comp Teleop v2 (no telemetry)")
 public class CompTeleop2NoTelemetry extends OpMode {
 
