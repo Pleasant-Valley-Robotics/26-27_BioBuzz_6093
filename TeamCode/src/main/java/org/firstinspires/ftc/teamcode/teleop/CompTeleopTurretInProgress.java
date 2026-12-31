@@ -60,7 +60,7 @@ public class CompTeleopTurretInProgress extends OpMode {
         intake = new Intake(hardwareMap);
         shooter = new Shooter(hardwareMap);
         transfer = new Transfer(hardwareMap);
-        turret = new Turret(hardwareMap, true);
+        turret = new Turret(hardwareMap);
 
         // Enable manual bulk caching
         for (LynxModule hub : allHubs) {

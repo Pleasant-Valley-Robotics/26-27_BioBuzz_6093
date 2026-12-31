@@ -57,7 +57,7 @@ public class CompTeleop2NoTelemetry extends OpMode {
         follower = Constants.create(hardwareMap);
         intake = new Intake(hardwareMap);
         transfer = new Transfer(hardwareMap);
-        turret = new Turret(hardwareMap, true);
+        turret = new Turret(hardwareMap);
         shooter = new Shooter(hardwareMap);
 
         // Enable manual bulk caching
@@ -139,19 +139,12 @@ public class CompTeleop2NoTelemetry extends OpMode {
             if (turretReset || rezeroing) {
                 rezeroing = true;
             } else {
-                turret.autoAim(robotPose.heading(), robotPose.heading());
+                //turret.autoAim(robotPose.heading(), robotPose.heading());
             }
         } else {
-            turret.autoAim(Math.toDegrees(follower.pose().heading()), Math.toDegrees(targetPose.heading()));
+            //turret.autoAim(Math.toDegrees(follower.pose().heading()), Math.toDegrees(targetPose.heading()));
         }
 
-        if (rezeroing) {
-            double rezeroValue = turret.findZero();
-            if (!Double.isNaN(rezeroValue)) {
-                rezeroing = false;
-                turret.setStartHeading(rezeroValue);
-            }
-        }
 
 
         // FEEDBACK HERE

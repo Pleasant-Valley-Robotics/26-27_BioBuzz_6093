@@ -9,6 +9,7 @@ import com.qualcomm.robotcore.eventloop.opmode.TeleOp;
 import com.qualcomm.robotcore.hardware.CRServo;
 import com.qualcomm.robotcore.hardware.Servo;
 
+import org.firstinspires.ftc.robotcore.external.navigation.AngleUnit;
 import org.firstinspires.ftc.teamcode.pedro.Constants;
 import org.firstinspires.ftc.teamcode.subsystems.Intake;
 import org.firstinspires.ftc.teamcode.subsystems.Transfer;
@@ -25,14 +26,18 @@ public class DriveOnlyTele extends OpMode {
     double upPose = .11;
     boolean transferUp = false;
 
+    boolean outOfBounds = false;
+    double direction = 0;
+
     public void init() {
         follower =Constants.create(hardwareMap);
-        turret = new Turret(hardwareMap, false);
+        turret = new Turret(hardwareMap);
         transfer = new Transfer(hardwareMap);
         intake = new Intake(hardwareMap);
     }
 
     public void loop() {
+        follower.update();
         double forward = -gamepad1.left_stick_y;
         double strafe = -gamepad1.left_stick_x;
         double rotate = -gamepad1.right_stick_x;
@@ -41,8 +46,8 @@ public class DriveOnlyTele extends OpMode {
 
         ManualDrive.driveOrHold(follower, forward, strafe, rotate);
 
-        double turretPower = gamepad2.left_stick_x;
-        turret.setServoPowers(turretPower);
+        double error = turret.findAutoAimPower(Math.toDegrees(follower.pose().heading()), 180);
+        turret.setServoPowers(error);
 
         if (gamepad2.aWasPressed()) {
             transfer.openTransfer();
@@ -51,7 +56,8 @@ public class DriveOnlyTele extends OpMode {
             transfer.closeTransfer();
         }
 
-        telemetry.addData("Turret Power", turretPower);
+        telemetry.addData("TurretPower", error);
+        telemetry.addData("Robot heading", Math.toDegrees(follower.pose().heading()));
         telemetry.addData("Turret analog", turret.getAnalogPosition());
         telemetry.addData("Turret encoder", turret.getQuadPosition());
 

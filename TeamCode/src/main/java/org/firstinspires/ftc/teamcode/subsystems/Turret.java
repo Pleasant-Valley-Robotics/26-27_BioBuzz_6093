@@ -1,6 +1,6 @@
 package org.firstinspires.ftc.teamcode.subsystems;
 
-//import com.bylazar.configurables.annotations.Configurable;
+import com.acmerobotics.dashboard.config.Config;
 import com.qualcomm.robotcore.hardware.AnalogInput;
 import com.qualcomm.robotcore.hardware.CRServo;
 import com.qualcomm.robotcore.hardware.DcMotor;
@@ -14,7 +14,9 @@ import org.firstinspires.ftc.robotcore.external.navigation.AngleUnit;
 import org.firstinspires.ftc.teamcode.tools.Storage;
 import org.firstinspires.ftc.teamcode.utils.CachedCRServo;
 
-//@Configurable
+import java.sql.Time;
+
+@Config
 public class Turret {
 
     private final CachedCRServo servo1;
@@ -35,13 +37,16 @@ public class Turret {
 
 
 
-    public static double servoKp = 0.00544;
+    public static double servoKp = 0.00875;
+    public static double servoKs = .010;
 
     public static double servoKpLL = 0.0367;
     public static double maxTurnLL = 0.5;
 
+    public static double LEFT_BOUNDS = -120;
+    public static double RIGHT_BOUNDS = 70;
 
-    public Turret(HardwareMap h, boolean useStoredHeading) {
+    public Turret(HardwareMap h) {
         servo1 = new CachedCRServo(h.get(CRServo.class, "turretServo1"), 0.003);
         servo2 = new CachedCRServo(h.get(CRServo.class, "turretServo2"), 0.003);
 
@@ -50,7 +55,7 @@ public class Turret {
         lazerBreak = h.get(DigitalChannel.class, "turretLazerBreak");
         limitSwitch = h.get(DigitalChannel.class, "turretLimitSwitch");
 
-
+        encoderQ.setDirection(DcMotorSimple.Direction.REVERSE);
         encoderQ.setMode(DcMotor.RunMode.STOP_AND_RESET_ENCODER);
         encoderQ.setMode(DcMotor.RunMode.RUN_WITHOUT_ENCODER);
 
@@ -58,19 +63,12 @@ public class Turret {
         limitSwitch.setMode(DigitalChannel.Mode.INPUT);
 
 
-        servo1.setDirection(DcMotorSimple.Direction.FORWARD);
-        servo2.setDirection(DcMotorSimple.Direction.FORWARD);
+        servo1.setDirection(DcMotorSimple.Direction.REVERSE);
+        servo2.setDirection(DcMotorSimple.Direction.REVERSE);
 
-        /*
-        if (useStoredHeading && !Double.isNaN(Storage.turretStartHeading)) {
-            startHeading = Storage.turretStartHeading;
-        } else {
-            startHeading = findZero();
-        }
+        startHeading = Storage.turretStartHeading;
 
-         */
-
-        startHeading = getAnalogPosition();
+        //startHeading = getAnalogPosition();
     }
 
     public boolean correctPositionForAuto(boolean override) {
@@ -85,30 +83,29 @@ public class Turret {
     }
 
 
-    public double findZero() { // Spin right until we find our magnet, then save that position as our start
-        double turnSpeed = 0.1;
+    public double getCombinedHeading(double robotHeading, double quadPosition) {
+        return AngleUnit.normalizeDegrees(robotHeading + quadPosition);
+    }
 
-        if (limitSwitch.getState()) {
-            setServoPowers(0);
-            return getAnalogPosition();
+    public double findAutoAimPower(double robotHeading, double targetHeading) {
+        double quadPosition = getQuadPosition();
+        double targetQuadPosition = AngleUnit.normalizeDegrees(targetHeading - robotHeading);
+
+        targetQuadPosition = Range.clip(targetQuadPosition, LEFT_BOUNDS, RIGHT_BOUNDS);
+
+        double error = AngleUnit.normalizeDegrees(quadPosition - targetQuadPosition);
+
+
+        double tolerance = 2.5;
+        double turnPower = 0;
+        if (Math.abs(error) > tolerance) {
+            if (error < 0) {
+                turnPower = -servoKs + Range.clip(error * servoKp, -1.0, 1.0);
+            } else {
+                turnPower = servoKs + Range.clip(error * servoKp, -1.0, 1.0);
+            }
         }
-
-        setServoPowers(turnSpeed);
-        return Double.NaN;
-    }
-
-
-    public double getCombinedHeading(double robotHeading) {
-        return AngleUnit.normalizeDegrees(robotHeading + getQuadPosition());
-    }
-
-    public double autoAim(double robotHeading, double targetHeading) {
-        double error = AngleUnit.normalizeDegrees(targetHeading - getCombinedHeading(robotHeading));
-        double turnPower = Range.clip(error * servoKp, -1.0, 1.0);
-        setServoPowers(turnPower);
-
         return turnPower;
-
     }
 
     public double autoAimLL(double visionError) { // Robot pose, target pose
@@ -132,7 +129,7 @@ public class Turret {
     }
 
     public double getQuadPosition() {
-        return startHeading + (encoderQ.getCurrentPosition() / TICKS_PER_REV) * 360 * ENCODER_GEAR_RATIO;
+        return AngleUnit.normalizeDegrees(startHeading + (encoderQ.getCurrentPosition() / TICKS_PER_REV) * 360 * ENCODER_GEAR_RATIO);
     }
 
     public double getAnalogPosition() {

@@ -9,7 +9,7 @@ public class MagnetTest extends OpMode {
     private Turret turret;
 
     public void init() {
-        turret = new Turret(hardwareMap, false);
+        turret = new Turret(hardwareMap);
         turret.correctPositionForAuto(false);
     }
 

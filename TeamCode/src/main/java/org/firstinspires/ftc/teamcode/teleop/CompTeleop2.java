@@ -85,7 +85,7 @@ public class CompTeleop2 extends OpMode {
     }
 
     public void loop() {
-        //telemetry = dashboard.getTelemetry();
+        telemetry = dashboard.getTelemetry();
         shooter.updatePIDFController();
 
         for (LynxModule hub : allHubs) {

@@ -17,11 +17,14 @@ public class MathTools {
 
     static {
         // Populate shooter map here (TpS stays 0 for now)
+        SHOOTER_MAP.put(52.3, new ShooterParams(1160, 0));
+        SHOOTER_MAP.put(77.56, new ShooterParams(1200, 0));
+        SHOOTER_MAP.put(92.76, new ShooterParams(1240, 0));
+        SHOOTER_MAP.put(63.0, new ShooterParams(1160, 0));
         /*
-        SHOOTER_MAP.put(70.64073552795614, new ShooterParams(1280, .72));
+        SHOOTER_MAP.put(53, new ShooterParams(1180, 0));
         SHOOTER_MAP.put(83.97571122033175, new ShooterParams(1300, 0));
         SHOOTER_MAP.put(91.5, new ShooterParams(1320, 0));
-        SHOOTER_MAP.put(, new ShooterParams(, ));
         SHOOTER_MAP.put(, new ShooterParams(, ));
         SHOOTER_MAP.put(, new ShooterParams(, ));
         SHOOTER_MAP.put(, new ShooterParams(, ));
