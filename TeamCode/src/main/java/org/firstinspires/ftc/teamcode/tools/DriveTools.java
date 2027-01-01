@@ -23,7 +23,7 @@ public class DriveTools {
     public static double autoLockingXLeft = 63;
     public static double autoLockingXRight = 51;
     public static double autoLockingYFar = 85;
-    public static double autoLockingYClose = 58;
+    public static double autoLockingYClose = 55.5;
     public static Pose autoLockingTarget;
     public static double kPLimelight = .05;
     public static double kPOdometry = 1.15;

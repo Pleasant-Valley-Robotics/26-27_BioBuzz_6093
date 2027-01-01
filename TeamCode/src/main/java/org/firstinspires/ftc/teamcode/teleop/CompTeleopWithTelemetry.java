@@ -43,6 +43,7 @@ public class CompTeleopWithTelemetry extends OpMode {
     private double voltage = 13.0;
     private int shooterValue = 0;
     boolean rumbling = false;
+    boolean autoLocking = false;
     public static int shotSpeed = 1300;
 
 
@@ -113,6 +114,7 @@ public class CompTeleopWithTelemetry extends OpMode {
 
         // BUTTON PRESSES HERE
         if (gamepad1.bWasPressed()) {follower.setPose(PoseLibrary.gardenCorner);}
+        if (gamepad1.xWasPressed()) {autoLocking = !autoLocking;}
         //TODO:more button reset poses
 
         if (gamepad2.aWasPressed()) {shooterValue = 0;}
@@ -128,6 +130,10 @@ public class CompTeleopWithTelemetry extends OpMode {
             rotate *= .35;
         }
 
+        if (autoLocking) {
+            rotate = DriveTools.autoLockChassis(robotPose.heading(), DriveTools.findAutoLockingAngle(robotPose));
+        }
+        
         ManualDrive.driveOrHold(follower, forward, strafe, rotate);
 
         // INTAKE CODE HERE

@@ -62,7 +62,7 @@ public class Shooter {
     }
 
     public boolean atSpeed() {
-        return Math.abs(getTPS() - targetVelocity) < 20;
+        return targetVelocity != 0 && Math.abs(getTPS() - targetVelocity) < 20;
     }
 
     public void stop() {
