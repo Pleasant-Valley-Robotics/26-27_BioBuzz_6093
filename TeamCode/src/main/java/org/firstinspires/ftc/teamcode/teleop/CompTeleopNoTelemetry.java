@@ -1,6 +1,7 @@
 package org.firstinspires.ftc.teamcode.teleop;
 
-//import com.acmerobotics.dashboard.config.Config;
+import com.acmerobotics.dashboard.FtcDashboard;
+import com.acmerobotics.dashboard.config.Config;
 import com.pedropathing.follower.Follower;
 import com.pedropathing.follower.ManualDrive;
 import com.pedropathing.math.Pose;
@@ -18,19 +19,17 @@ import org.firstinspires.ftc.teamcode.subsystems.Turret;
 import org.firstinspires.ftc.teamcode.tools.DriveTools;
 import org.firstinspires.ftc.teamcode.tools.MathTools;
 import org.firstinspires.ftc.teamcode.tools.PoseLibrary;
+import org.firstinspires.ftc.teamcode.tools.Storage;
 import org.firstinspires.ftc.teamcode.utils.HzCounter;
 
 import java.util.List;
 
-//@Config
-@TeleOp(name="Comp Teleop v2 (no telemetry)")
-public class CompTeleop2NoTelemetry extends OpMode {
-
-
+@Config
+@TeleOp(name="Comp Teleop v2 (with telemetry)")
+public class CompTeleopNoTelemetry extends OpMode {
     private ElapsedTime voltageTimer;
     private VoltageSensor voltageSensor;
     private List<LynxModule> allHubs;
-    private HzCounter hzCounter;
 
     private Follower follower;
     private Intake intake;
@@ -39,11 +38,9 @@ public class CompTeleop2NoTelemetry extends OpMode {
     private Shooter shooter;
 
     private double voltage = 13.0;
-    private boolean transferForward = false;
-    private int shooterValue = 1;
+    private int shooterValue = 0;
     boolean rumbling = false;
-    boolean rezeroing = false;
-    public static int launchSpeed = 500;
+    public static int shotSpeed = 1300;
 
 
 
@@ -52,13 +49,12 @@ public class CompTeleop2NoTelemetry extends OpMode {
         voltageTimer = new ElapsedTime();
         allHubs = hardwareMap.getAll(LynxModule.class);
         voltageSensor = hardwareMap.get(VoltageSensor.class, "Control Hub");
-        hzCounter = new HzCounter();
 
         follower = Constants.create(hardwareMap);
         intake = new Intake(hardwareMap);
-        transfer = new Transfer(hardwareMap);
-        turret = new Turret(hardwareMap);
         shooter = new Shooter(hardwareMap);
+        turret = new Turret(hardwareMap);
+        transfer = new Transfer(hardwareMap);
 
         // Enable manual bulk caching
         for (LynxModule hub : allHubs) {
@@ -68,6 +64,8 @@ public class CompTeleop2NoTelemetry extends OpMode {
     }
 
     public void loop() {
+        shooter.updatePIDFController();
+
         for (LynxModule hub : allHubs) {
             hub.clearBulkCache();
         }
@@ -76,44 +74,42 @@ public class CompTeleop2NoTelemetry extends OpMode {
             voltageTimer.reset();
         }
         follower.update();
+        shooter.updatePIDFController();
 
         // CALCULATED VALUES HERE
         Pose robotPose = follower.pose();
         Pose targetPose = DriveTools.chooseTarget(robotPose);
-
         double distance = MathTools.calculateDistance(follower.pose(), targetPose);
-        int launchSpeedTPS = (int) Math.round(MathTools.getInterpolatedTPS(distance));
-        double turretTurnPower = 0;
-
+        double turretTurnPower;
 
         // GAMEPAD TO VARIABLES HERE
         double forward = -gamepad1.left_stick_y;
         double strafe = -gamepad1.left_stick_x;
         double rotate = -gamepad1.right_stick_x;
 
-        boolean slowMode = gamepad1.right_trigger_pressed;
+        boolean slowMode = gamepad1.left_trigger_pressed;
+        boolean turretDebug = gamepad1.left_bumper;
         double intakePower = gamepad2.left_stick_y;
         boolean intakeFlowerDown = gamepad2.left_trigger_pressed;
-        boolean turretDebug = gamepad2.dpad_right;
-        boolean turretReset = gamepad2.xWasPressed();
         boolean transferOpen = gamepad2.right_trigger_pressed;
 
 
 
         // BUTTON PRESSES HERE
         if (gamepad1.bWasPressed()) {follower.setPose(PoseLibrary.gardenCorner);}
-        if (gamepad2.xWasPressed()) {transferForward = !transferForward;}
-        if (gamepad2.aWasPressed()) {shooterValue = -1;}
-        if (gamepad2.bWasPressed()) {shooterValue = 0;}
+        //TODO:more button reset poses
+
+        if (gamepad2.aWasPressed()) {shooterValue = 0;}
+        if (gamepad2.leftBumperWasPressed()) {shooterValue = -1;}
         if (gamepad2.yWasPressed()) {shooterValue = 1;}
 
 
         // FOLLOWER CODE HERE
 
         if (slowMode) {
-            forward *= .42;
-            strafe *= .42;
-            rotate *= .42;
+            forward *= .35;
+            strafe *= .35;
+            rotate *= .35;
         }
 
         ManualDrive.driveOrHold(follower, forward, strafe, rotate);
@@ -123,29 +119,26 @@ public class CompTeleop2NoTelemetry extends OpMode {
         if (intakeFlowerDown) {intake.flowerIntakeDown();}
         else {intake.flowerIntakeUp();}
 
-        // TRANSFER CODE HERE
-        if (transferOpen) {transfer.openTransfer();}
-        else {transfer.closeTransfer();}
+        // TURRET CODE HERE
+        if (turretDebug) {
+            turretTurnPower = turret.findAutoAimPower(Math.toDegrees(robotPose.heading()), Math.toDegrees(robotPose.heading()));
+        } else {
+            turretTurnPower = turret.findAutoAimPower(Math.toDegrees(robotPose.heading()), Math.toDegrees(MathTools.findHeading(robotPose, targetPose)));
+        }
 
+        turret.setServoPowers(turretTurnPower);
 
         // SHOOTER CODE HERE
         if (shooterValue == -1) {shooter.setVelocity(-600, voltage);}
-        else if (shooterValue == 1) {shooter.setVelocity(launchSpeedTPS, voltage);}
+        else if (shooterValue == 1) {shooter.setVelocity(shotSpeed, voltage);}
         else {shooter.stop();}
 
-        // TURRET CODE HERE
-
-        if (turretDebug) {
-            if (turretReset || rezeroing) {
-                rezeroing = true;
-            } else {
-                //turret.autoAim(robotPose.heading(), robotPose.heading());
-            }
+        // TRANSFER CODE HERE
+        if (transferOpen) {
+            transfer.openTransfer();
         } else {
-            //turret.autoAim(Math.toDegrees(follower.pose().heading()), Math.toDegrees(targetPose.heading()));
+            transfer.closeTransfer();
         }
-
-
 
         // FEEDBACK HERE
         if (shooter.atSpeed() && !rumbling) {
@@ -156,6 +149,7 @@ public class CompTeleop2NoTelemetry extends OpMode {
             gamepad2.stopRumble();
         }
 
-        // Lights would also go here but we don't have any right now
+        // For possible disconnects
+        Storage.turretStartHeading = turret.getQuadPosition();
     }
 }

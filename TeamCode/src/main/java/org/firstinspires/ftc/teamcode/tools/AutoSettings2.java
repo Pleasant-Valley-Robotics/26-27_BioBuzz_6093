@@ -16,8 +16,8 @@ public class AutoSettings2 extends LinearOpMode {
                 Storage.color = (Storage.color == 1) ? -1 : 1;}
             if (gamepad1.aWasPressed()) {Storage.close = !Storage.close;}
             if (gamepad1.yWasPressed()) {Storage.parkClose = !Storage.parkClose;}
-            if (gamepad1.dpadUpWasPressed()) {Storage.MSWaitForTip += 1000;}
-            if (gamepad1.dpadDownWasPressed()) {Storage.MSWaitForTip -= 1000;}
+            if (gamepad1.dpadUpWasPressed()) {Storage.MSWait += 1000;}
+            if (gamepad1.dpadDownWasPressed()) {Storage.MSWait -= 1000;}
 
 
 
@@ -36,7 +36,7 @@ public class AutoSettings2 extends LinearOpMode {
             telemetry.addLine("         <font color='black'>Press y to toggle</font>");
             telemetry.addLine();
 
-            telemetry.addLine("Wait is currently <font color='black'><b>" + Storage.MSWaitForTip + " milliseconds</b></font>" + ".");
+            telemetry.addLine("Wait is currently <font color='black'><b>" + Storage.MSWait + " milliseconds</b></font>" + ".");
             telemetry.addLine("         <font color='black'>Control with dPad</font>");
 
             telemetry.update();

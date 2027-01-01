@@ -1,6 +1,7 @@
 package org.firstinspires.ftc.teamcode.subsystems;
 
 import com.acmerobotics.dashboard.config.Config;
+import com.pedropathing.utils.Angle;
 import com.qualcomm.robotcore.hardware.AnalogInput;
 import com.qualcomm.robotcore.hardware.CRServo;
 import com.qualcomm.robotcore.hardware.DcMotor;
@@ -10,6 +11,7 @@ import com.qualcomm.robotcore.hardware.DigitalChannel;
 import com.qualcomm.robotcore.hardware.HardwareMap;
 import com.qualcomm.robotcore.util.Range;
 
+import org.firstinspires.ftc.robotcore.external.Telemetry;
 import org.firstinspires.ftc.robotcore.external.navigation.AngleUnit;
 import org.firstinspires.ftc.teamcode.tools.Storage;
 import org.firstinspires.ftc.teamcode.utils.CachedCRServo;
@@ -37,14 +39,14 @@ public class Turret {
 
 
 
-    public static double servoKp = 0.00875;
-    public static double servoKs = .010;
+    public static double servoKp = 0.007;
+    public static double servoKs = 0.11;
 
     public static double servoKpLL = 0.0367;
     public static double maxTurnLL = 0.5;
 
-    public static double LEFT_BOUNDS = -120;
-    public static double RIGHT_BOUNDS = 70;
+    public static double LEFT_BOUNDS = 145;
+    public static double RIGHT_BOUNDS = -145;
 
     public Turret(HardwareMap h) {
         servo1 = new CachedCRServo(h.get(CRServo.class, "turretServo1"), 0.003);
@@ -67,19 +69,16 @@ public class Turret {
         servo2.setDirection(DcMotorSimple.Direction.REVERSE);
 
         startHeading = Storage.turretStartHeading;
-
-        //startHeading = getAnalogPosition();
     }
 
-    public boolean correctPositionForAuto(boolean override) {
+    public void correctPositionForAuto(boolean override) {
         if (override) {
-            return true;
+            return;
         }
 
         if (lazerBreak.getState()) {
             throw new RuntimeException("You aren't lined up with the magnet, either fix it or override it by holding a on gamepad1");
         }
-        return false;
     }
 
 
@@ -88,24 +87,23 @@ public class Turret {
     }
 
     public double findAutoAimPower(double robotHeading, double targetHeading) {
-        double quadPosition = getQuadPosition();
-        double targetQuadPosition = AngleUnit.normalizeDegrees(targetHeading - robotHeading);
+        double position = getQuadPosition();
+        double center = (LEFT_BOUNDS + RIGHT_BOUNDS) / 2.0;
 
-        targetQuadPosition = Range.clip(targetQuadPosition, LEFT_BOUNDS, RIGHT_BOUNDS);
+        double wrapped = center + AngleUnit.normalizeDegrees(targetHeading - robotHeading - center);
 
-        double error = AngleUnit.normalizeDegrees(quadPosition - targetQuadPosition);
+        double target = Range.clip(wrapped, RIGHT_BOUNDS,LEFT_BOUNDS);
 
 
-        double tolerance = 2.5;
-        double turnPower = 0;
-        if (Math.abs(error) > tolerance) {
-            if (error < 0) {
-                turnPower = -servoKs + Range.clip(error * servoKp, -1.0, 1.0);
-            } else {
-                turnPower = servoKs + Range.clip(error * servoKp, -1.0, 1.0);
-            }
+        if (Math.abs(wrapped - center) > 170 ) {
+            target = position > center ? LEFT_BOUNDS : RIGHT_BOUNDS;
         }
-        return turnPower;
+
+        double error = position - target;
+
+
+        if (Math.abs(error) <= 2.5) return 0;
+        return Math.signum(error) * servoKs + Range.clip(error * servoKp, -1.0, 1.0);
     }
 
     public double autoAimLL(double visionError) { // Robot pose, target pose
@@ -129,7 +127,7 @@ public class Turret {
     }
 
     public double getQuadPosition() {
-        return AngleUnit.normalizeDegrees(startHeading + (encoderQ.getCurrentPosition() / TICKS_PER_REV) * 360 * ENCODER_GEAR_RATIO);
+        return startHeading + (encoderQ.getCurrentPosition() / TICKS_PER_REV) * 360 * ENCODER_GEAR_RATIO;
     }
 
     public double getAnalogPosition() {

@@ -3,6 +3,7 @@ package org.firstinspires.ftc.teamcode.subsystems;
 import static com.pedropathing.ivy.commands.Commands.instant;
 
 //import com.bylazar.configurables.annotations.Configurable;
+import com.acmerobotics.dashboard.config.Config;
 import com.pedropathing.ivy.Command;
 import com.pedropathing.revhub.drivetrains.CachedMotor;
 import com.qualcomm.robotcore.hardware.CRServo;
@@ -14,17 +15,16 @@ import com.qualcomm.robotcore.hardware.HardwareMap;
 import com.qualcomm.robotcore.hardware.Servo;
 
 import org.firstinspires.ftc.teamcode.utils.CachedServo;
-
-//@Configurable
+@Config
 public class Intake {
     private final CachedMotor intakeMotor;
     private final CachedServo intakeServo;
     private final DigitalChannel limitSwitch;
 
     // TUNABLE VARIABLES
-    private final double DOWN_POSE = 0.3;
-    private final double
-            UP_POSE = 0.6;
+    public static double DOWN_POSE = 1.0;
+    public static double
+            UP_POSE = 0.4;
 
     public Intake(HardwareMap h) {
         intakeMotor = new CachedMotor(h.get(DcMotorEx.class, "intakeMotor"), 0.035);
@@ -39,6 +39,9 @@ public class Intake {
         intakeMotor.setDirection(DcMotorSimple.Direction.FORWARD);
     }
 
+    public void stop() {
+        setPower(0);
+    }
     public void setPower(double power) {
         intakeMotor.setPower(power);
     }
